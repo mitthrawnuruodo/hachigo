@@ -459,3 +459,29 @@ test("the page title names the view", async () => {
   }
   expect(titles).toEqual(["Hachigo", "Archive - Hachigo", "Statistics - Hachigo", "Settings - Hachigo", "Hachigo"]);
 });
+
+test.each([
+  [["flint"], "Guess 1 solved board 1."],
+  [["woken", "flint"], "Guess 2 solved boards 1 and 2."],
+  [["woken", "regal", "flint"], "Guess 3 solved boards 1, 2 and 3."],
+  [["wheys"], "Guess 1 solved no board."],
+])("the guesses %j are announced as %j", async (guesses, expected) => {
+  await open("#/sequence/2026-12-02");
+  guess(...guesses);
+  expect(text(".visually-hidden")).toBe(expected);
+});
+
+test("the typed word is also shown above the keyboard, except while there is a message", async () => {
+  await open("#/standard");
+  const strip = () => [text(".typed-word"), text(".message")];
+  [..."whe"].forEach(press);
+  expect(strip()).toEqual(["WHE", ""]);
+  press("Enter");
+  expect(strip()).toEqual(["", "Too short"]);
+  press("Backspace");
+  expect(strip()).toEqual(["WH", ""]);
+  [..."eys"].forEach(press);
+  expect(strip()).toEqual(["WHEYS", ""]);
+  press("Enter");
+  expect(strip()).toEqual(["", ""]);
+});

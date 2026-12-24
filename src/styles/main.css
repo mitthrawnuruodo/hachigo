@@ -426,12 +426,37 @@ h1 {
   background: var(--page);
 }
 
-.message {
+.strip {
+  display: grid;
   min-height: 1.75rem;
-  padding: 0.25rem;
+  align-items: center;
+  text-align: center;
+}
+
+/* Both have the same place, and only one has text at a time. */
+.message,
+.typed-word {
+  grid-area: 1 / 1;
+}
+
+.message {
+  padding: 0 0.25rem;
   font-size: 0.9375rem;
   font-weight: 500;
-  text-align: center;
+}
+
+.typed-word {
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-indent: 0.2em;
+}
+
+/* Wide screens show all the boards. */
+@media (min-width: 56rem) {
+  .typed-word {
+    display: none;
+  }
 }
 
 .keyboard {

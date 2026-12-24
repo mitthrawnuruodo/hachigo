@@ -361,6 +361,7 @@ One screen per mode: a header, eight boards and an on-screen keyboard.
 - After an on-screen key or a board is clicked, a physical Enter must submit the guess, not click that element again. If the player reached the element with Tab, Enter activates it as usual.
 - In Standard, each key carries eight small cells laid out like the boards on screen (4 x 2 or 2 x 4), showing the letter's best state per board. Solved boards are blank.
 - In Sequence, or with a board selected, the whole key takes that board's colour.
+- On phones, the typed word is also shown just above the keyboard, because the input rows can be scrolled out of sight. A message takes its place until the next key.
 - A word that is too short or not in the list shakes the input row and shows a short message. It does not cost a guess.
 
 ### End screen

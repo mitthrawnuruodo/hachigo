@@ -96,10 +96,12 @@ function stillOpen(game: Game, selected: number | null): number | null {
   return game.boards[selected]?.solvedAt === null ? selected : null;
 }
 
+const list = new Intl.ListFormat("en-GB");
+
 function guessText(game: Game): string {
   const number = game.guesses.length;
   const solved = game.boards.flatMap((board, i) => (board.solvedAt === number ? [String(i + 1)] : []));
-  const boards = solved.length === 0 ? "no board" : `board ${solved.join(", ")}`;
+  const boards = solved.length === 0 ? "no board" : `${solved.length === 1 ? "board" : "boards"} ${list.format(solved)}`;
   const result = outcome(game);
   const end = result === null ? "" : ` The game is over: ${result}, score ${String(totalScore(game))}.`;
   return `Guess ${String(number)} solved ${boards}.${end}`;

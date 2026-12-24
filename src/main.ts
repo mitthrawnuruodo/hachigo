@@ -64,7 +64,10 @@ const message = el("p", "message");
 message.setAttribute("role", "status");
 const announcement = el("p", "visually-hidden");
 announcement.setAttribute("role", "status");
-const dock = el("div", "dock", message, keyboard.element);
+// Phones show the typed word here too, because the input rows can be scrolled out of sight.
+const typedWord = el("p", "typed-word");
+typedWord.setAttribute("aria-hidden", "true"); // the tiles have it already
+const dock = el("div", "dock", el("div", "strip", message, typedWord), keyboard.element);
 const gameView = el("main", "game", end.element, boards.element);
 const pageView = el("main", "page");
 document.querySelector("#app")?.replaceChildren(header.element, notice, gameView, pageView, announcement, dock, help.element);
@@ -77,6 +80,7 @@ function render(state: State, previous: State | null) {
   boards.update(state, previous);
   keyboard.update(state, previous);
   message.textContent = state.message;
+  typedWord.textContent = state.message === "" ? state.typing.toUpperCase() : "";
   announcement.textContent = state.announcement;
   dock.hidden = !isPlaying();
   const finished = route.view === "game" && state.game.status !== "playing";
