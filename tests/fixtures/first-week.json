@@ -1,0 +1,20 @@
+{
+  "standard": {
+    "2026-12-01": ["overt", "foist", "upper", "punch", "revel", "leafy", "rivet", "poise"],
+    "2026-12-02": ["crass", "clean", "blitz", "shear", "brush", "husky", "guide", "ebony"],
+    "2026-12-03": ["daisy", "navel", "means", "flora", "graph", "timer", "fault", "bosom"],
+    "2026-12-04": ["great", "trend", "dwarf", "gulch", "comic", "ravel", "adult", "score"],
+    "2026-12-05": ["splat", "byway", "brute", "rough", "deign", "fancy", "apart", "lousy"],
+    "2026-12-06": ["choir", "affix", "flier", "shrub", "beady", "annoy", "mason", "crock"],
+    "2026-12-07": ["repay", "brawl", "jumbo", "lucid", "prone", "hotel", "fuzzy", "giant"]
+  },
+  "sequence": {
+    "2026-12-01": ["wager", "laugh", "forth", "sheep", "couch", "pedal", "tango", "weedy"],
+    "2026-12-02": ["flint", "woken", "regal", "china", "wharf", "beefy", "sedan", "cease"],
+    "2026-12-03": ["ferry", "glade", "aloft", "funny", "cello", "cocoa", "taper", "fogey"],
+    "2026-12-04": ["renew", "score", "house", "rival", "width", "heath", "dwarf", "trade"],
+    "2026-12-05": ["hippy", "debit", "check", "prose", "spire", "fancy", "delay", "mixer"],
+    "2026-12-06": ["birth", "silly", "about", "knead", "sinus", "vigil", "vigor", "above"],
+    "2026-12-07": ["lemon", "crock", "hence", "cocky", "avoid", "cloud", "clang", "bonus"]
+  }
+}

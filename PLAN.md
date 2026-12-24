@@ -90,7 +90,7 @@ The game ends as soon as all eight boards are solved or the hard limit is used. 
 Use this code as `src/engine/daily.ts`. It has been run under strict TypeScript and tested over four full cycles in both modes: always eight distinct words, no repeats within a cycle, and never two spellings of one word on the same day.
 
 ```ts
-export type Mode = "standard" | "sequence";
+import type { Mode } from "./modes";
 
 export interface ListVersion {
   version: number;
