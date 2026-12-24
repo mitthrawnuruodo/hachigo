@@ -1,5 +1,5 @@
 # Slurs. Blocked both as answers and as guesses.
-# Proposed by Claude Code; not final until Lasse has approved it.
+# Approved by Lasse on 24 December 2026.
 boche
 boong
 cooly

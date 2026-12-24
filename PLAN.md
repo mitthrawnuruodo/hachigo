@@ -184,7 +184,7 @@ Notes:
 
 The order of puzzles depends on the exact answer list, so any change to it reshuffles everything. Therefore:
 
-- Version 1 is frozen once Lasse has approved it in phase 2. Before that it can change freely.
+- Version 1 was approved by Lasse on 24 December 2026 and is frozen: `answers-v1.json` and `variants-v1.json` must not change.
 - After release, changing answers means adding new files (`answers-v2.json` and `variants-v2.json`) with a `from` date in the future. Old versions stay in the bundle so that old dates never change.
 - The allowed list is different: new allowed words can be added at any time.
 - The spelling variants take part in the generator, so each answer-list version has its own variants file, frozen together with it. A later version can then add variants without changing old puzzles.

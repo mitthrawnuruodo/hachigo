@@ -7,6 +7,7 @@
 - `src/engine/` never imports from `ui/` or `storage/`, and never reads the clock.
 - Colours only through CSS custom properties.
 - Relative paths only.
+- `answers-v1.json` and `variants-v1.json` are frozen. Never change them; see "Answer-list versions" in `PLAN.md`.
 - TypeScript stays on 6.0 until `typescript-eslint` supports a newer version.
 
 ## Commands
