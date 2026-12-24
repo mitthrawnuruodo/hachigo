@@ -6,6 +6,8 @@
   --tile-gap: 2px;
   --board-gap: 0.75rem;
   --side: 0.625rem;
+  /* The strip under the keyboard for the home bar on phones without a home button. */
+  --home-bar: env(safe-area-inset-bottom, 0px);
   --tile: min(44px, (100vw - 4.5rem) / 10);
 }
 
@@ -273,7 +275,8 @@ h1 {
   align-items: start;
   justify-content: center;
   gap: var(--board-gap);
-  padding: 0.75rem 0;
+  /* The space at the end lets the input row of the last boards scroll well clear of the keyboard. */
+  padding: 0.75rem 0 2.5rem;
 }
 
 .board {
@@ -343,7 +346,7 @@ h1 {
 
 .input {
   /* Keeps the row clear of the header and the keyboard when it is scrolled into view. */
-  scroll-margin: 5.5rem 0 14rem;
+  scroll-margin: 5.5rem 0 calc(14rem + var(--home-bar));
 }
 
 .tile {
@@ -418,7 +421,7 @@ h1 {
   position: sticky;
   z-index: 1;
   bottom: 0;
-  padding: 0 0.25rem calc(0.375rem + env(safe-area-inset-bottom));
+  padding: 0 0.25rem calc(0.375rem + var(--home-bar));
   border-top: 1px solid var(--border);
   background: var(--page);
 }
