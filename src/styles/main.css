@@ -1,9 +1,358 @@
+@import "./colours.css";
+
 :root {
-  --page: #FAF7F0;
-  --ink: #1C1A17;
+  /* Phones: two boards across. The tile size depends on the screen width only. */
+  --columns: 2;
+  --tile-gap: 2px;
+  --board-gap: 0.75rem;
+  --side: 0.625rem;
+  --tile: min(44px, (100vw - 4.5rem) / 10);
+}
+
+@media (min-width: 56rem) {
+  :root {
+    --columns: 4;
+    --tile-gap: 3px;
+    --board-gap: 1.25rem;
+    --side: 1.25rem;
+    --tile: min(38px, (100vw - 14rem) / 20);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body {
+  margin: 0;
   background: var(--page);
   color: var(--ink);
+  font-family: "Inter", Helvetica, Arial, sans-serif;
+  line-height: 1.4;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+p,
+h1 {
+  margin: 0;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+
+.header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.125rem 1rem;
+  padding: 0.5rem var(--side);
+  border-bottom: 1px solid var(--border);
+  background: var(--page);
+}
+
+.wordmark {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.modes {
+  display: flex;
+  gap: 1rem;
+}
+
+.modes a {
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.modes a[aria-current] {
+  border-color: var(--present);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.puzzle {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.counter {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.counter.overtime {
+  padding: 0 0.5rem;
+  border-radius: 0.25rem;
+  background: var(--present);
+  color: var(--on-present);
+}
+
+.notice {
+  padding: 0.5rem var(--side);
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+@media (min-width: 56rem) {
+  .header {
+    grid-template-columns: auto auto 1fr auto;
+    gap: 2rem;
+  }
+}
+
+/* Boards */
+
+.boards {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(var(--columns), max-content);
+  align-content: start;
+  align-items: start;
+  justify-content: center;
+  gap: var(--board-gap);
+  padding: 0.75rem 0;
+}
+
+.board {
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+}
+
+.board.selectable {
+  cursor: pointer;
+}
+
+.board.selected {
+  outline: 2px solid var(--ink);
+}
+
+.board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 0.125rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-number {
+  min-width: 1.5rem;
+  cursor: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+
+.selected .board-number,
+.solved-at {
+  color: var(--ink);
+}
+
+.solved .rows {
+  opacity: 0.45;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(5, var(--tile));
+  gap: var(--tile-gap);
+}
+
+.rows .row {
+  margin-bottom: var(--tile-gap);
+}
+
+.input {
+  /* Keeps the row clear of the header and the keyboard when it is scrolled into view. */
+  scroll-margin: 5.5rem 0 14rem;
+}
+
+.tile {
+  display: grid;
+  height: var(--tile);
+  border-radius: 3px;
+  font-size: calc(var(--tile) * 0.58);
+  font-weight: 700;
+  line-height: 1;
+  place-items: center;
+}
+
+.tile.empty,
+.tile.typed {
+  border: 1px solid var(--outline);
+  background: var(--surface);
+}
+
+.tile.typed {
+  border: 2px solid var(--ink);
+}
+
+.unopened {
+  display: grid;
+  width: calc(5 * var(--tile) + 4 * var(--tile-gap) + 0.5rem);
+  height: calc(3 * var(--tile));
+  border: 1px dashed var(--outline);
+  place-items: center;
+}
+
+.unopened .rows {
+  display: none;
+}
+
+.unopened .board-head {
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+.unopened .board-number {
+  min-width: 0;
+}
+
+.shake {
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  25%,
+  75% {
+    transform: translateX(-5px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+}
+
+/* Keyboard */
+
+.dock {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  padding: 0 0.25rem calc(0.375rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--page);
+}
+
+.message {
+  min-height: 1.75rem;
+  padding: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.keyboard {
+  display: grid;
+  max-width: 40rem;
+  margin: 0 auto;
+  gap: 0.3125rem;
+  touch-action: manipulation;
+}
+
+.key-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.key {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 3.75rem;
+  height: 3.25rem;
+  padding: 0.125rem;
+  border-radius: 0.3125rem;
+  box-shadow: inset 0 0 0 1px var(--outline);
+  cursor: pointer;
+  font-weight: 700;
+  gap: 0.125rem;
+  user-select: none;
+}
+
+.key:not(.correct, .present, .absent) {
+  background: var(--surface);
+}
+
+.key.wide {
+  flex-grow: 1.6;
+  max-width: 6rem;
+  font-size: 0.875rem;
+}
+
+.key-name {
+  line-height: 1.1;
+}
+
+.cells {
+  display: grid;
+  width: 100%;
+  max-width: 2.75rem;
+  flex: 1;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: 1px;
+}
+
+.single .cells {
+  display: none;
+}
+
+.cell {
+  border-radius: 1px;
+}
+
+.cell.untried {
+  box-shadow: inset 0 0 0 1px var(--border);
 }

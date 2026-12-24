@@ -87,3 +87,17 @@ export function boardFeedback(game: Game, board: Board): LetterState[][] {
   if (!board.open) return [];
   return game.guesses.slice(0, board.solvedAt ?? undefined).map((guess) => evaluate(guess, board.answer));
 }
+
+/** The best state each guessed letter has reached on a board. */
+export function letterStates(game: Game, board: Board): Map<string, LetterState> {
+  const rank: Record<LetterState, number> = { absent: 0, present: 1, correct: 2 };
+  const best = new Map<string, LetterState>();
+  boardFeedback(game, board).forEach((row, r) => {
+    row.forEach((state, i) => {
+      const letter = game.guesses[r]?.[i] ?? "";
+      const known = best.get(letter);
+      if (known === undefined || rank[state] > rank[known]) best.set(letter, state);
+    });
+  });
+  return best;
+}

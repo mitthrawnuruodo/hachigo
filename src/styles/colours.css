@@ -1,0 +1,40 @@
+/* Each colour is defined once, as light-dark(light, dark). The tests read these values. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#FAF7F0, #16140F);
+  --surface: light-dark(#FFFFFF, #211E18);
+  --ink: light-dark(#1C1A17, #F4EFE4);
+  --muted: light-dark(#6F6A60, #A39C8D);
+  --border: light-dark(#DDD6C8, #4A453A);
+  --outline: light-dark(#8F8777, #777060);
+  --correct: light-dark(#4C7733, #4C7733);
+  --on-correct: light-dark(#FFFFFF, #FFFFFF);
+  --present: light-dark(#DDAE3A, #E3B748);
+  --on-present: light-dark(#1C1A17, #16140F);
+  --absent: light-dark(#D9D2C3, #3A362D);
+  --on-absent: light-dark(#4F4A42, #B5AE9F);
+}
+
+/* The player's own choice of theme goes before the system's. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.correct {
+  background: var(--correct);
+  color: var(--on-correct);
+}
+
+.present {
+  background: var(--present);
+  color: var(--on-present);
+}
+
+.absent {
+  background: var(--absent);
+  color: var(--on-absent);
+}
