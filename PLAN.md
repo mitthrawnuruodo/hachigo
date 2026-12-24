@@ -265,7 +265,7 @@ hachigo/
   src/
     engine/      evaluate.ts, game.ts, modes.ts, score.ts, daily.ts, stats.ts
     data/        answers-v1.json, allowed.json, variants-v1.json, versions.ts
-    ui/          boards.ts, keyboard.ts, endscreen.ts, stats.ts, archive.ts, settings.ts, help.ts
+    ui/          boards.ts, keyboard.ts, endscreen.ts, stats.ts, archive.ts, settings.ts, help.ts, ...
     storage/     local.ts, transfer.ts
     styles/
     date.ts      Oslo date and countdown
@@ -351,7 +351,7 @@ One screen per mode: a header, eight boards and an on-screen keyboard.
 - Wide screens: four columns by two rows. Phones: two columns by four rows, scrolling, with the keyboard fixed at the bottom.
 - A board shows its guesses so far plus one input row. It does not show all 16 or 18 empty rows.
 - Tile size comes from one CSS custom property that adapts to the screen width. It must not change during a game or when the web fonts load.
-- Solved boards dim and show the guess number that solved them.
+- Solved boards dim while the game is being played, and show the guess number that solved them.
 - In Standard, selecting a board makes the keyboard show that board only. Selecting it again returns to all boards.
 - In Sequence, unopened boards are placeholders with their number.
 

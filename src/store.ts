@@ -45,7 +45,7 @@ export function openGame(mode: Mode, date: string, saved: SavedGame | null): Sta
     finishedAt: saved?.record.finishedAt ?? null,
     typing: "",
     selected: null,
-    message: resultText(game),
+    message: "",
     announcement: "",
     refusals: 0,
   };
@@ -83,7 +83,7 @@ export function reduce(state: State, action: Action): State {
         finishedAt: result.game.status === "playing" ? null : action.now,
         typing: "",
         selected: stillOpen(result.game, state.selected),
-        message: resultText(result.game),
+        message: "",
         announcement: guessText(result.game),
       };
     }
@@ -96,19 +96,13 @@ function stillOpen(game: Game, selected: number | null): number | null {
   return game.boards[selected]?.solvedAt === null ? selected : null;
 }
 
-function resultText(game: Game): string {
-  const result = outcome(game);
-  if (result === null) return "";
-  const missing = game.boards.filter((board) => board.solvedAt === null).map((board) => board.answer.toUpperCase());
-  const text = `${result.charAt(0).toUpperCase()}${result.slice(1)}, score ${String(totalScore(game))}`;
-  return missing.length === 0 ? text : `${text}. Not solved: ${missing.join(", ")}`;
-}
-
 function guessText(game: Game): string {
   const number = game.guesses.length;
   const solved = game.boards.flatMap((board, i) => (board.solvedAt === number ? [String(i + 1)] : []));
   const boards = solved.length === 0 ? "no board" : `board ${solved.join(", ")}`;
-  return `Guess ${String(number)} solved ${boards}.`;
+  const result = outcome(game);
+  const end = result === null ? "" : ` The game is over: ${result}, score ${String(totalScore(game))}.`;
+  return `Guess ${String(number)} solved ${boards}.${end}`;
 }
 
 /** The guess counter in the header. */

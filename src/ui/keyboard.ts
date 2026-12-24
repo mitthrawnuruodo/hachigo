@@ -79,15 +79,15 @@ export function createKeyboard(actions: KeyActions) {
   return { element, update };
 }
 
-/** Physical keys. Enter on a link or button that the player reached with Tab still activates it. */
-export function listenToKeys(actions: KeyActions) {
+/** Physical keys, while isActive says so. Enter on a link or button that the player reached with Tab still activates it. */
+export function listenToKeys(actions: KeyActions, isActive: () => boolean) {
   const focused = () => {
     const active = document.activeElement;
     return active instanceof HTMLElement && active.matches("a, button") ? active : null;
   };
 
   document.addEventListener("keydown", (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    if (!isActive() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     if (/^[a-z]$/i.test(event.key)) {
       // Typing means the player has left the element, so that Enter submits the word.
       focused()?.blur();

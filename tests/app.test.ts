@@ -212,7 +212,8 @@ describe.each<Mode>(["standard", "sequence"])("a whole %s game", (mode) => {
       await open(`#/${mode}/${DATE}`);
       expect(look(one("#app"))).toEqual(before);
     }
-    expect(text(".message")).toBe("Clean win, score 44");
+    expect([text(".end h2"), text(".end-score")]).toEqual(["Clean win", "Score 44"]);
+    expect(one(".dock").hidden).toBe(true);
     const saved = JSON.parse(localStorage.getItem(gameKey(mode, DATE)) ?? "") as Record<string, unknown>;
     expect(saved).toEqual({
       schema: 1,
@@ -232,8 +233,9 @@ describe.each<Mode>(["standard", "sequence"])("a whole %s game", (mode) => {
     const limit = mode === "standard" ? 16 : 18;
     await open(`#/${mode}/${DATE}`);
     guess(words(mode)[0]!, ...Array<string>(limit - 1).fill(MISS));
-    const missing = words(mode).slice(1).join(", ").toUpperCase();
-    expect(text(".message")).toBe(`Loss, score ${String(1 + 7 * (limit + 1))}. Not solved: ${missing}`);
+    expect([text(".end h2"), text(".end-score")]).toEqual(["Loss", `Score ${String(1 + 7 * (limit + 1))}`]);
+    expect(all(".end-answer").map((answer) => answer.textContent.toLowerCase())).toEqual(words(mode).slice(1));
+    expect(all(".end-guess").map((cell) => cell.textContent)).toEqual(["1", ...Array<string>(7).fill("X")]);
     expect(text(".counter")).toBe("Overtime 3 / 3");
   });
 });

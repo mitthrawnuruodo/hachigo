@@ -30,11 +30,11 @@ In Standard, click a board to see only that board on the keyboard.
 
 The button in the header switches between automatic, light and dark colours.
 
-Games are saved in your browser, so you can close the page and carry on later. There are no accounts and no tracking code.
+Games are saved in your browser, so you can close the page and carry on later. There are no accounts and no tracking code. To keep a copy of your results or move them to another browser, use Export results and Import results under Settings.
 
 ## Status
 
-Both modes are playable. Still to come: an end screen, an archive of earlier puzzles, statistics, export and import of results, settings and help. [PLAN.md](PLAN.md) is the full specification and build plan.
+Both modes are playable, with an archive of earlier puzzles, statistics, and export and import of results. Still to come: more settings and help. [PLAN.md](PLAN.md) is the full specification and build plan.
 
 ## Development
 
@@ -55,10 +55,10 @@ npm run dev
 
 The code is in four parts:
 
-- `src/engine/` holds the rules, the scoring and the daily puzzle generator, with no access to the page or the clock
+- `src/engine/` holds the rules, the scoring, the statistics and the daily puzzle generator, with no access to the page or the clock
 - `src/data/` holds the word lists
-- `src/storage/` saves and restores games
-- `src/ui/` draws the header, the boards and the keyboard
+- `src/storage/` saves, restores, exports and imports games
+- `src/ui/` draws the boards, the keyboard and the other views
 
 Each puzzle is computed from its date in the browser, so there is no server or puzzle database. That is why the first version of the answer list is frozen: changing one word would reshuffle every puzzle.
 

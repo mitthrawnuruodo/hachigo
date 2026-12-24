@@ -21,9 +21,12 @@ export interface SavedGame {
   readonly game: Game;
 }
 
-export const gameKey = (mode: Mode, date: string) => `hachigo:game:${mode}:${date}`;
+export const GAME_PREFIX = "hachigo:game:";
+export const gameKey = (mode: Mode, date: string) => `${GAME_PREFIX}${mode}:${date}`;
 
-const isTime = (value: unknown) => typeof value === "string" && !Number.isNaN(Date.parse(value));
+/** An ISO time in UTC, such as 2026-12-24T12:00:00.000Z. */
+const isTime = (value: unknown) =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(value) && !Number.isNaN(Date.parse(value));
 
 function isRecord(value: unknown): value is GameRecord {
   if (typeof value !== "object" || value === null) return false;
@@ -47,7 +50,10 @@ function isRecord(value: unknown): value is GameRecord {
 export function restore(value: unknown): SavedGame | null {
   if (!isRecord(value) || value.listVersion !== listVersionOn(value.date)) return null;
   const game = replay(value.mode, dailyWords(value.date, value.mode, VERSIONS), value.guesses, ALLOWED);
-  return game?.status === value.status ? { record: value, game } : null;
+  if (game?.status !== value.status) return null;
+  // Copies the known fields only, because an imported record can hold anything else besides.
+  const { schema, mode, date, listVersion, guesses, status, startedAt, finishedAt } = value;
+  return { record: { schema, mode, date, listVersion, guesses, status, startedAt, finishedAt }, game };
 }
 
 export function loadGame(mode: Mode, date: string): SavedGame | null {
@@ -57,6 +63,21 @@ export function loadGame(mode: Mode, date: string): SavedGame | null {
     return saved?.record.mode === mode && saved.record.date === date ? saved : null;
   } catch {
     return null;
+  }
+}
+
+/** Every saved game that can be read, sorted by mode and date. */
+export function loadAllGames(): SavedGame[] {
+  try {
+    return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "")
+      .filter((key) => key.startsWith(GAME_PREFIX))
+      .sort()
+      .flatMap((key) => {
+        const [mode = "", date = ""] = key.slice(GAME_PREFIX.length).split(":");
+        return loadGame(mode as Mode, date) ?? [];
+      });
+  } catch {
+    return [];
   }
 }
 

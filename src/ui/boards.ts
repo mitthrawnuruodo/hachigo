@@ -62,7 +62,7 @@ function createBoard(index: number, onSelect: (board: number) => void) {
 
 export function createBoards(onSelect: (board: number) => void) {
   const boards = Array.from({ length: 8 }, (_, i) => createBoard(i, onSelect));
-  const element = el("main", "boards", ...boards.map((board) => board.element));
+  const element = el("div", "boards", ...boards.map((board) => board.element));
 
   function update(state: State, previous: State | null) {
     const newGame = state.game !== previous?.game;
@@ -71,9 +71,10 @@ export function createBoards(onSelect: (board: number) => void) {
       if (newGame || state.typing !== previous.typing) board.updateInput(state.typing);
       board.updateSelected(state.selected === i);
     });
+    element.classList.toggle("finished", state.game.status !== "playing");
     if (previous !== null && state.refusals > previous.refusals) shake();
     const typed = previous !== null && state.typing.length > previous.typing.length;
-    const nextBoard = newGame && state.game.mode === "sequence" && state.game.guesses.length > 0;
+    const nextBoard = newGame && state.game.mode === "sequence" && state.game.guesses.length > 0 && state.game.status === "playing";
     if (typed || nextBoard) showInput(state.selected);
   }
 

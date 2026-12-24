@@ -27,6 +27,19 @@ export function addDays(date: string, days: number): string {
   return moment.toISOString().slice(0, 10);
 }
 
+const longFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** 2026-12-24 as "24 December 2026". */
+export function longDate(date: string): string {
+  return longFormat.format(new Date(`${date}T00:00:00Z`));
+}
+
+/** 2026-12 as "December 2026". */
+export function monthName(month: string): string {
+  return monthFormat.format(new Date(`${month}-01T00:00:00Z`));
+}
+
 export function puzzleNumber(date: string): number {
   return daysBetween(EPOCH, date) + 1;
 }

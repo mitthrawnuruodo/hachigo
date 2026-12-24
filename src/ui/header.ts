@@ -1,37 +1,45 @@
-import { puzzleNumber } from "../date";
-import type { Mode } from "../engine/modes";
-import { routeTo } from "../route";
+import { longDate, puzzleNumber } from "../date";
+import { gameHash, type Route } from "../route";
 import { counterText, type State } from "../store";
 import { el } from "./dom";
+import { createModeLinks } from "./modelinks";
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-const MODE_NAMES: [Mode, string][] = [
-  ["standard", "Standard"],
-  ["sequence", "Sequence"],
+const VIEWS: [Route["view"], string][] = [
+  ["archive", "Archive"],
+  ["stats", "Stats"],
+  ["settings", "Settings"],
 ];
 
 export function createHeader(themeButton: HTMLElement) {
-  const links = MODE_NAMES.map(([mode, name]) => ({ mode, link: el("a", "", name) }));
-  const nav = el("nav", "modes", ...links.map(({ link }) => link));
-  nav.setAttribute("aria-label", "Mode");
+  const home = el("a", "", "Hachigo");
+  home.href = "#/standard";
+  const views = VIEWS.map(([view, name]) => {
+    const link = el("a", "", name);
+    link.href = `#/${view}`;
+    return { view, link };
+  });
+  const viewLinks = el("nav", "views", ...views.map(({ link }) => link));
+  viewLinks.setAttribute("aria-label", "Views");
+  const modes = createModeLinks("Mode");
   const puzzle = el("p", "puzzle");
   const counter = el("p", "counter");
   const element = el(
     "header",
     "header",
-    el("h1", "wordmark", "Hachigo"),
-    nav,
-    themeButton,
-    el("div", "puzzle-line", puzzle, counter),
+    el("div", "top-bar", el("h1", "wordmark", home), viewLinks, themeButton),
+    el("div", "game-bar", modes.element, puzzle, counter),
   );
 
-  function update({ game, date }: State, today: string) {
-    for (const { mode, link } of links) {
-      link.href = routeTo(mode, date, today);
-      if (mode === game.mode) link.setAttribute("aria-current", "page");
+  function update({ game, date }: State, route: Route, today: string) {
+    const playing = route.view === "game";
+    if (playing) modes.update(game.mode, (mode) => gameHash(mode, date, today));
+    else modes.update(null, (mode) => gameHash(mode, today, today), "Play ");
+    for (const { view, link } of views) {
+      if (view === route.view) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    puzzle.textContent = `No. ${String(puzzleNumber(date))}, ${dateFormat.format(new Date(`${date}T00:00:00Z`))}`;
+    puzzle.hidden = counter.hidden = !playing;
+    puzzle.textContent = `No. ${String(puzzleNumber(date))}, ${longDate(date)}`;
     const { text, overtime } = counterText(game);
     counter.textContent = text;
     counter.classList.toggle("overtime", overtime);
