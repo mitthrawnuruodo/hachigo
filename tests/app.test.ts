@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { VERSIONS } from "../src/data/versions";
 import { dailyWords } from "../src/engine/daily";
 import type { Mode } from "../src/engine/modes";
+import { addDialogMethods } from "./dialog";
 import { gameKey } from "../src/storage/local";
 
 const DATE = "2026-12-02";
@@ -59,6 +60,8 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => undefined;
   window.scrollTo = () => undefined;
   localStorage.clear();
+  localStorage.setItem("hachigo:settings", '{"helpSeen":true}');
+  addDialogMethods();
   for (const target of [window, document] as EventTarget[]) {
     const add = target.addEventListener.bind(target);
     vi.spyOn(target, "addEventListener").mockImplementation((type, listener, options) => {

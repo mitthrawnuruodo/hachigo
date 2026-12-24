@@ -8,6 +8,7 @@
 - Colours only through CSS custom properties.
 - Relative paths only.
 - `answers-v1.json` and `variants-v1.json` are frozen. Never change them; see "Answer-list versions" in `PLAN.md`.
+- `EPOCH` is locked since version 1.0.0. Never change it.
 - TypeScript stays on 6.0 until `typescript-eslint` supports a newer version.
 
 ## Commands

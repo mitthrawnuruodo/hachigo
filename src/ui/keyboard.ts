@@ -41,7 +41,7 @@ export function createKeyboard(actions: KeyActions) {
     }),
   );
   rows[2]?.unshift(key("Enter", "Enter", "key wide", actions.submit));
-  rows[2]?.push(key("Del", "Delete", "key wide", actions.delete));
+  rows[2]?.push(key("Del", "Del, delete a letter", "key wide", actions.delete));
   const element = el("div", "keyboard", ...rows.map((row) => el("div", "key-row", ...row)));
   element.setAttribute("role", "group");
   element.setAttribute("aria-label", "Keyboard");

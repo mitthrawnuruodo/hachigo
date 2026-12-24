@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import css from "../src/styles/colours.css?raw";
 
+import main from "../src/styles/main.css?raw";
+
 type Theme = "light" | "dark";
 
 function colour(name: string, theme: Theme): string {
@@ -39,6 +41,22 @@ const PAIRS: [string, string, number][] = [
 test("the contrast formula is right", () => {
   expect(contrast("#000000", "#FFFFFF")).toBeCloseTo(21, 5);
   expect(contrast("#777777", "#FFFFFF")).toBeCloseTo(4.48, 2);
+});
+
+/** The fill of a tile on a solved board, which is 45 per cent of its colour over the page. */
+function faded(state: string, theme: Theme): string {
+  const [front, back] = [colour(state, theme), colour("page", theme)];
+  const parts = [1, 3, 5].map((i) => 0.45 * parseInt(front.slice(i, i + 2), 16) + 0.55 * parseInt(back.slice(i, i + 2), 16));
+  return `#${parts.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
+}
+
+test("letters on solved boards have a contrast of at least 4.5", () => {
+  expect(main).toContain("color-mix(in srgb, var(--faded) 45%, var(--page))");
+  for (const theme of ["light", "dark"] as const) {
+    for (const state of ["correct", "present", "absent"]) {
+      expect(contrast(colour("ink", theme), faded(state, theme))).toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });
 
 test.each(PAIRS.flatMap((pair) => (["light", "dark"] as const).map((theme) => [...pair, theme] as const)))(

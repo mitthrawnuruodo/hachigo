@@ -93,9 +93,12 @@ export function createArchive() {
     const number = String(Number(date.slice(8)));
     if (!isPlayable(date, today)) return el("span", "day outside", number);
     const { name, short, className } = markerOf(mode, date);
-    const link = el("a", `day ${className}`, el("span", "day-number", number), el("span", "day-marker", short));
+    const marker = el("span", "day-marker", short);
+    marker.setAttribute("aria-hidden", "true");
+    // Read out as "24 December 2026, clean win", starting with the number that is seen.
+    const rest = el("span", "visually-hidden", `${longDate(date).slice(number.length)}, ${name.toLowerCase()}`);
+    const link = el("a", `day ${className}`, el("span", "day-number", number), rest, marker);
     link.href = gameHash(mode, date, today);
-    link.setAttribute("aria-label", `${longDate(date)}, ${name.toLowerCase()}`);
     if (date === today) link.setAttribute("aria-current", "date");
     return link;
   }

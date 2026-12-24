@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { VERSIONS } from "../src/data/versions";
 import { dailyWords } from "../src/engine/daily";
 import type { Mode } from "../src/engine/modes";
+import { addDialogMethods } from "./dialog";
 import { gameKey, saveGame, type GameRecord } from "../src/storage/local";
 import { weeksOf } from "../src/ui/archive";
 import { importText } from "../src/ui/settings";
@@ -64,6 +65,8 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = () => undefined;
   window.scrollTo = () => undefined;
   localStorage.clear();
+  localStorage.setItem("hachigo:settings", '{"helpSeen":true}');
+  addDialogMethods();
   for (const target of [window, document] as EventTarget[]) {
     const add = target.addEventListener.bind(target);
     vi.spyOn(target, "addEventListener").mockImplementation((type, listener, options) => {
@@ -183,6 +186,10 @@ describe("views", () => {
 describe("archive", () => {
   const day = (number: number) => all(".day").find((cell) => cell.querySelector(".day-number")?.textContent === String(number));
 
+  /** What a screen reader says for a day. */
+  const name = (number: number) =>
+    [...(day(number)?.querySelectorAll(":not([aria-hidden])") ?? [])].map((part) => part.textContent).join("");
+
   test("marks each day of the month, per mode", async () => {
     save("standard", "2026-12-01", "clean");
     save("standard", "2026-12-02", "overtime");
@@ -191,7 +198,7 @@ describe("archive", () => {
     save("sequence", "2026-12-05", "clean");
     await open("#/archive/standard");
     expect(text(".month")).toBe("December 2026");
-    expect([1, 2, 3, 4, 5].map((number) => day(number)?.getAttribute("aria-label"))).toEqual([
+    expect([1, 2, 3, 4, 5].map(name)).toEqual([
       "1 December 2026, clean win",
       "2 December 2026, overtime win",
       "3 December 2026, loss",
@@ -206,8 +213,8 @@ describe("archive", () => {
       "",
     ]);
     go("#/archive/sequence");
-    expect(day(1)?.getAttribute("aria-label")).toBe("1 December 2026, not played");
-    expect(day(5)?.getAttribute("aria-label")).toBe("5 December 2026, clean win");
+    expect(name(1)).toBe("1 December 2026, not played");
+    expect(name(5)).toBe("5 December 2026, clean win");
   });
 
   test("links to the days up to today, and not to later ones", async () => {
@@ -275,7 +282,7 @@ describe("statistics", () => {
     });
     expect(all(".bars li").map((row) => row.getAttribute("aria-label"))).toContain("14 guesses: 1");
     expect(all(".bars li")).toHaveLength(9);
-    one(".filter input").click();
+    one(".check input").click();
     expect(numbers()).toMatchObject({ Played: "3", "Win rate": "100%", "Win streak": "3", "Average score": "52.0" });
     go("#/stats/sequence");
     expect(text(".stats")).toContain("No finished games yet.");
@@ -314,7 +321,9 @@ describe("settings", () => {
     expect(text(".status")).toBe("Exported 2 games.");
     expect(name).toBe("hachigo-2026-12-24.json");
 
-    const before = { ...localStorage };
+    const games = () => Object.entries({ ...localStorage }).filter(([name]) => name.startsWith("hachigo:game:")).sort();
+    const before = games();
+    expect(before).toHaveLength(2);
     localStorage.clear();
     dispatchEvent(new StorageEvent("storage", { key: null }));
     go("#/standard");
@@ -334,9 +343,51 @@ describe("settings", () => {
     await vi.waitFor(() => {
       expect(text(".status")).toBe("Imported 2 games: 2 new and 0 updated.");
     });
-    expect({ ...localStorage }).toEqual(before);
+    expect(games()).toEqual(before);
     go("#/standard"); // the open game is the imported one
     expect(text(".counter")).toBe("2 / 13");
+  });
+
+  test.each([
+    ["High contrast", "data-high-contrast"],
+    ["Always reduce motion", "data-reduced-motion"],
+  ])("%s can be switched on and off, and is remembered", async (label, attribute) => {
+    const root = document.documentElement;
+    const input = () => all(".check").find((item) => item.textContent === label)?.querySelector("input");
+    await open("#/settings");
+    expect([root.hasAttribute(attribute), input()?.checked]).toEqual([false, false]);
+    input()?.click();
+    one(".theme").click(); // does not undo the other setting
+    expect(root.hasAttribute(attribute)).toBe(true);
+    root.removeAttribute(attribute);
+    await open("#/settings");
+    expect([root.hasAttribute(attribute), input()?.checked]).toEqual([true, true]);
+    input()?.click();
+    expect(root.hasAttribute(attribute)).toBe(false);
+  });
+
+  test("settings last until the page is closed when they cannot be saved", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+    await open("#/settings");
+    one(".check input").click();
+    one(".theme").click();
+    expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(true);
+    expect(text(".theme")).toBe("Light");
+  });
+
+  test("shows the versions and the credits", async () => {
+    await open("#/settings");
+    expect(text(".settings")).toMatch(/Hachigo \d+\.\d+\.\d+, with word list 1\./);
+    expect(all(".settings a").map((link) => link.textContent)).toEqual([
+      "ENABLE",
+      "YAWL",
+      "SCOWL",
+      "copyright notice",
+      "Fraunces",
+      "Inter",
+    ]);
   });
 
   test("says so when there is nothing to export", async () => {
@@ -354,4 +405,46 @@ describe("settings", () => {
         "1 game could not be saved: this browser does not allow it, or is out of space.",
     );
   });
+});
+
+describe("help", () => {
+  const help = () => one("dialog") as HTMLDialogElement;
+
+  test("is shown on the first visit only", async () => {
+    localStorage.clear();
+    await open("#/standard");
+    expect(help().open).toBe(true);
+    await open("#/standard");
+    expect(help().open).toBe(false);
+  });
+
+  test("is not shown to a player who has saved games", async () => {
+    localStorage.clear();
+    save("standard", "2026-12-20", "playing");
+    await open("#/standard");
+    expect(help().open).toBe(false);
+  });
+
+  test("opens from the header, and keys do not reach the game behind it", async () => {
+    await open("#/standard");
+    press("t");
+    one(".help-button").click();
+    expect(help().open).toBe(true);
+    ["r", "Backspace", "Enter"].forEach(press);
+    expect([text(".input"), text(".message")]).toEqual(["T", ""]);
+    button("Close").click();
+    expect(help().open).toBe(false);
+    press("r");
+    expect(text(".input")).toBe("TR");
+  });
+});
+
+test("the page title names the view", async () => {
+  await open("#/standard");
+  const titles = [document.title];
+  for (const hash of ["#/archive", "#/stats", "#/settings", "#/sequence"]) {
+    go(hash);
+    titles.push(document.title);
+  }
+  expect(titles).toEqual(["Hachigo", "Archive - Hachigo", "Statistics - Hachigo", "Settings - Hachigo", "Hachigo"]);
 });

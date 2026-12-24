@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     // Without this the contrast test would read an empty file.
-    css: { include: /colours\.css/ },
+    css: { include: /\.css/ },
   },
 });

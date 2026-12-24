@@ -42,7 +42,7 @@ export function createStats() {
     streaks,
     el("p", "hint", "Streaks count only puzzles finished on their own day."),
     el("h3", "", "Results"),
-    el("label", "filter", filter, "Only puzzles finished on their own day"),
+    el("label", "check", filter, "Only puzzles finished on their own day"),
     totals,
   );
 

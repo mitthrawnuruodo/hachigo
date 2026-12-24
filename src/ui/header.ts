@@ -10,7 +10,7 @@ const VIEWS: [Route["view"], string][] = [
   ["settings", "Settings"],
 ];
 
-export function createHeader(themeButton: HTMLElement) {
+export function createHeader(...buttons: HTMLElement[]) {
   const home = el("a", "", "Hachigo");
   home.href = "#/standard";
   const views = VIEWS.map(([view, name]) => {
@@ -26,7 +26,7 @@ export function createHeader(themeButton: HTMLElement) {
   const element = el(
     "header",
     "header",
-    el("div", "top-bar", el("h1", "wordmark", home), viewLinks, themeButton),
+    el("div", "top-bar", el("h1", "wordmark", home), viewLinks, ...buttons),
     el("div", "game-bar", modes.element, puzzle, counter),
   );
 

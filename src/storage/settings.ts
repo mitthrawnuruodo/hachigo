@@ -4,23 +4,43 @@ export type Theme = (typeof THEMES)[number];
 export interface Settings {
   /** Auto follows the system. */
   readonly theme: Theme;
+  readonly highContrast: boolean;
+  /** When false, this follows the system. */
+  readonly reducedMotion: boolean;
+  /** The help was shown on the first visit. */
+  readonly helpSeen: boolean;
 }
 
 export const SETTINGS_KEY = "hachigo:settings";
 
+/** The settings when the browser does not allow them to be saved. They last until the page is closed. */
+let unsaved: Settings | null = null;
+
 export function loadSettings(): Settings {
+  if (unsaved) return unsaved;
+  const saved = readSettings();
+  return {
+    theme: THEMES.find((theme) => theme === saved?.theme) ?? "auto",
+    highContrast: saved?.highContrast === true,
+    reducedMotion: saved?.reducedMotion === true,
+    helpSeen: saved?.helpSeen === true,
+  };
+}
+
+function readSettings(): Partial<Record<keyof Settings, unknown>> | null {
   try {
-    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "null") as { theme?: unknown } | null;
-    return { theme: THEMES.find((theme) => theme === saved?.theme) ?? "auto" };
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "null") as ReturnType<typeof readSettings>;
   } catch {
-    return { theme: "auto" };
+    return null;
   }
 }
 
-export function saveSettings(settings: Settings): void {
+export function changeSettings(changes: Partial<Settings>): void {
+  const settings = { ...loadSettings(), ...changes };
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    unsaved = null;
   } catch {
-    // The choice then lasts until the page is closed.
+    unsaved = settings;
   }
 }

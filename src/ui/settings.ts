@@ -1,6 +1,10 @@
+import { version } from "../../package.json";
+import { listVersionOn } from "../data/versions";
 import { osloDate } from "../date";
+import { changeSettings, loadSettings } from "../storage/settings";
 import { exportResults, importResults, type ImportCounts } from "../storage/transfer";
 import { el } from "./dom";
+import { applySettings } from "./theme";
 
 const games = (count: number) => `${String(count)} ${count === 1 ? "game" : "games"}`;
 
@@ -14,13 +18,44 @@ export function importText(counts: ImportCounts | null): string {
   return parts.join(" ");
 }
 
+/** A checkbox for a setting that is on or off, with a line of explanation. */
+function createSwitch(name: "highContrast" | "reducedMotion", label: string, hint: string) {
+  const input = el("input", "");
+  input.type = "checkbox";
+  input.addEventListener("change", () => {
+    changeSettings({ [name]: input.checked });
+    applySettings();
+  });
+  const note = el("p", "hint", hint);
+  note.id = `${name}-hint`;
+  input.setAttribute("aria-describedby", note.id);
+  const element = el("div", "", el("label", "check", input, label), note);
+  return {
+    element,
+    update() {
+      input.checked = loadSettings()[name];
+    },
+  };
+}
+
+function link(text: string, href: string) {
+  const element = el("a", "", text);
+  element.href = href;
+  return element;
+}
+
 export function createSettings() {
+  const switches = [
+    createSwitch("highContrast", "High contrast", "Adds a shape to each colour, and stronger outlines."),
+    createSwitch("reducedMotion", "Always reduce motion", "When this is off, the game follows your system."),
+  ];
   const button = (text: string, onClick: () => void) => {
     const element = el("button", "button", text);
     element.type = "button";
     element.addEventListener("click", onClick);
     return element;
   };
+  const versions = el("p", "");
   const status = el("p", "status");
   status.setAttribute("role", "status");
   const file = el("input", "");
@@ -48,13 +83,13 @@ export function createSettings() {
       status.textContent = "There are no results to export yet.";
       return;
     }
-    const link = el("a", "");
-    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-    link.download = `hachigo-${osloDate(now)}.json`;
-    link.click();
+    const file = el("a", "");
+    file.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    file.download = `hachigo-${osloDate(now)}.json`;
+    file.click();
     // Not at once, because the browser may still be reading it.
     setTimeout(() => {
-      URL.revokeObjectURL(link.href);
+      URL.revokeObjectURL(file.href);
     }, 60_000);
     status.textContent = `Exported ${games(count)}.`;
   }
@@ -63,6 +98,8 @@ export function createSettings() {
     "div",
     "settings",
     el("h2", "", "Settings"),
+    el("h3", "", "Display"),
+    ...switches.map((item) => item.element),
     el("h3", "", "Results"),
     el(
       "p",
@@ -79,9 +116,35 @@ export function createSettings() {
       file,
     ),
     status,
+    el("h3", "", "About"),
+    versions,
+    el(
+      "p",
+      "",
+      "The word lists are built from ",
+      link("ENABLE", "https://github.com/dolph/dictionary"),
+      ", ",
+      link("YAWL", "https://github.com/elasticdog/yawl"),
+      " and ",
+      link("SCOWL", "http://wordlist.aspell.net/"),
+      ". SCOWL is copyright Kevin Atkinson and others: see its ",
+      link("copyright notice", "./scowl-copyright.txt"),
+      ".",
+    ),
+    el(
+      "p",
+      "",
+      "The fonts are ",
+      link("Fraunces", "https://fonts.google.com/specimen/Fraunces"),
+      " and ",
+      link("Inter", "https://fonts.google.com/specimen/Inter"),
+      ", from Google Fonts.",
+    ),
   );
 
-  function update() {
+  function update(today: string) {
+    versions.textContent = `Hachigo ${version}, with word list ${String(listVersionOn(today))}.`;
+    for (const item of switches) item.update();
     status.textContent = "";
   }
   return { element, update };

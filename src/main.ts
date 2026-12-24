@@ -2,18 +2,19 @@ import "./styles/main.css";
 import { osloDate } from "./date";
 import type { Mode } from "./engine/modes";
 import { parseRoute, type Route } from "./route";
-import { GAME_PREFIX, gameKey, loadGame, saveGame, storageWorks } from "./storage/local";
-import { SETTINGS_KEY } from "./storage/settings";
+import { GAME_PREFIX, gameKey, loadAllGames, loadGame, saveGame, storageWorks } from "./storage/local";
+import { changeSettings, loadSettings, SETTINGS_KEY } from "./storage/settings";
 import { createStore, openGame, toRecord, type State } from "./store";
 import { createArchive } from "./ui/archive";
 import { createBoards } from "./ui/boards";
 import { el } from "./ui/dom";
 import { createEndScreen } from "./ui/endscreen";
 import { createHeader } from "./ui/header";
+import { createHelp } from "./ui/help";
 import { createKeyboard, listenToKeys, type KeyActions } from "./ui/keyboard";
 import { createSettings } from "./ui/settings";
 import { createStats } from "./ui/stats";
-import { createThemeButton } from "./ui/theme";
+import { applySettings, createThemeButton } from "./ui/theme";
 
 const today = () => osloDate(new Date());
 const NOT_SAVED = "Your progress is not saved: this browser does not allow it.";
@@ -45,8 +46,10 @@ const actions: KeyActions = {
   },
 };
 
+applySettings();
 const theme = createThemeButton();
-const header = createHeader(theme.element);
+const help = createHelp();
+const header = createHeader(help.button, theme.element);
 const boards = createBoards((board) => {
   store.dispatch({ type: "select", board });
 });
@@ -64,7 +67,7 @@ announcement.setAttribute("role", "status");
 const dock = el("div", "dock", message, keyboard.element);
 const gameView = el("main", "game", end.element, boards.element);
 const pageView = el("main", "page");
-document.querySelector("#app")?.replaceChildren(header.element, notice, gameView, pageView, announcement, dock);
+document.querySelector("#app")?.replaceChildren(header.element, notice, gameView, pageView, announcement, dock, help.element);
 
 const isPlaying = () => route.view === "game" && store.state().game.status === "playing";
 
@@ -80,8 +83,12 @@ function render(state: State, previous: State | null) {
   if (state.game !== previous?.game || state.date !== previous.date) end.update(finished ? state : null, today());
 }
 
+const TITLES = { game: "Hachigo", archive: "Archive - Hachigo", stats: "Statistics - Hachigo", settings: "Settings - Hachigo" };
+
 /** Shows the view that the route asks for. */
 function showView() {
+  document.title = TITLES[route.view];
+  theme.update();
   gameView.hidden = route.view !== "game";
   pageView.hidden = route.view === "game";
   render(store.state(), null);
@@ -92,7 +99,7 @@ function showView() {
     stats.update(lastMode, today());
     pageView.replaceChildren(stats.element);
   } else if (route.view === "settings") {
-    settings.update();
+    settings.update(today());
     pageView.replaceChildren(settings.element);
   }
 }
@@ -136,17 +143,24 @@ document.addEventListener("click", (event) => {
 addEventListener("storage", ({ key }) => {
   const { game, date } = store.state();
   if (key === null || key === gameKey(game.mode, date)) reload();
-  if (key === null || key === SETTINGS_KEY) theme.load();
-  if ((key === null || key.startsWith(GAME_PREFIX)) && (route.view === "archive" || route.view === "stats")) showView();
+  if (key === null || key === SETTINGS_KEY) {
+    applySettings();
+    showView();
+  } else if (key.startsWith(GAME_PREFIX) && (route.view === "archive" || route.view === "stats")) showView();
 });
 // The page came back from the browser's cache and may be behind the saved games.
 addEventListener("pageshow", (event) => {
   if (!event.persisted) return;
+  applySettings();
   reload();
   showView();
 });
 
-listenToKeys(actions, isPlaying);
+listenToKeys(actions, () => isPlaying() && !help.element.open);
 if (route.view !== "settings" && route.mode !== null) lastMode = route.mode;
 showView();
 showNotice(!storageWorks());
+if (!loadSettings().helpSeen) {
+  if (loadAllGames().length === 0) help.open();
+  changeSettings({ helpSeen: true });
+}

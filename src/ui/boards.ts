@@ -18,7 +18,6 @@ function createBoard(index: number, onSelect: (board: number) => void) {
   const rows = el("div", "rows");
   const input = el("div", "row input");
   const element = el("section", "board", el("div", "board-head", button, solved), rows, input);
-  element.setAttribute("aria-label", `Board ${number}`);
   // The button is inside, so a click on it or on any other part of the board arrives here once.
   element.addEventListener("click", () => {
     onSelect(index);
@@ -28,6 +27,7 @@ function createBoard(index: number, onSelect: (board: number) => void) {
     const board = game.boards[index]!;
     const playing = game.status === "playing" && board.solvedAt === null;
     const selectable = playing && game.mode === "standard";
+    element.setAttribute("aria-label", board.open ? `Board ${number}` : `Board ${number}, not open yet`);
     element.classList.toggle("unopened", !board.open);
     element.classList.toggle("solved", board.solvedAt !== null);
     element.classList.toggle("selectable", selectable);

@@ -1,32 +1,36 @@
-import { loadSettings, saveSettings, THEMES, type Theme } from "../storage/settings";
+import { changeSettings, loadSettings, THEMES, type Theme } from "../storage/settings";
 import { el } from "./dom";
 
 const NAMES: Record<Theme, string> = { auto: "Auto", light: "Light", dark: "Dark" };
 
+/** Puts the settings that change the look on the root element, for the style sheet. */
+export function applySettings() {
+  const { theme, highContrast, reducedMotion } = loadSettings();
+  const root = document.documentElement;
+  if (theme === "auto") delete root.dataset.theme;
+  else root.dataset.theme = theme;
+  root.toggleAttribute("data-high-contrast", highContrast);
+  root.toggleAttribute("data-reduced-motion", reducedMotion);
+}
+
 /** A button that goes from one theme to the next. */
 export function createThemeButton() {
-  let theme: Theme = "auto";
   const element = el("button", "theme");
   element.type = "button";
 
-  /** Applies the saved theme. */
-  function load() {
-    show(loadSettings().theme);
-  }
-
-  function show(next: Theme) {
-    theme = next;
-    element.textContent = NAMES[theme];
-    element.setAttribute("aria-label", `Theme: ${NAMES[theme]}`);
-    element.title = `Theme: ${NAMES[theme]}`;
-    if (theme === "auto") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
+  /** Shows the saved theme. */
+  function update() {
+    const name = NAMES[loadSettings().theme];
+    element.textContent = name;
+    element.setAttribute("aria-label", `Theme: ${name}`);
+    element.title = `Theme: ${name}`;
   }
 
   element.addEventListener("click", () => {
-    show(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] ?? "auto");
-    saveSettings({ ...loadSettings(), theme });
+    const next = THEMES.indexOf(loadSettings().theme) + 1;
+    changeSettings({ theme: THEMES[next % THEMES.length] ?? "auto" });
+    applySettings();
+    update();
   });
-  load();
-  return { element, load };
+  return { element, update };
 }

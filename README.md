@@ -28,13 +28,15 @@ Solve all eight within par for a clean win, or in overtime for an overtime win. 
 
 In Standard, click a board to see only that board on the keyboard.
 
-The button in the header switches between automatic, light and dark colours.
+The "?" button in the header shows the rules. The button next to it switches between automatic, light and dark colours. Under Settings, High contrast adds a shape to each colour, and motion can be reduced.
+
+On a phone, use "Add to Home Screen" in the browser to start Hachigo like an app. It still needs a connection.
 
 Games are saved in your browser, so you can close the page and carry on later. There are no accounts and no tracking code. To keep a copy of your results or move them to another browser, use Export results and Import results under Settings.
 
 ## Status
 
-Both modes are playable, with an archive of earlier puzzles, statistics, and export and import of results. Still to come: more settings and help. [PLAN.md](PLAN.md) is the full specification and build plan.
+Version 1.0.0 is the complete static game, with an archive of earlier puzzles and statistics. [PLAN.md](PLAN.md) is the full specification and build plan, including a possible later version with login and sync.
 
 ## Development
 
