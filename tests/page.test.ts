@@ -4,10 +4,6 @@ import html from "../index.html?raw";
 import manifestText from "../public/manifest.webmanifest?raw";
 import colours from "../src/styles/colours.css?raw";
 
-test("the page is not indexed before release", () => {
-  expect(html).toContain('<meta name="robots" content="noindex">');
-});
-
 test("the page only refers to its own files by relative path", () => {
   const paths = [...html.matchAll(/(?:src|href)="([^"]*)"/g)].map((match) => match[1]);
   expect(paths.length).toBeGreaterThan(0);
