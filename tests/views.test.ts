@@ -381,6 +381,7 @@ describe("settings", () => {
     await open("#/settings");
     expect(text(".settings")).toMatch(/Hachigo \d+\.\d+\.\d+, with word list 1\./);
     expect(all(".settings a").map((link) => link.textContent)).toEqual([
+      "Report a problem",
       "ENABLE",
       "YAWL",
       "SCOWL",
@@ -388,6 +389,16 @@ describe("settings", () => {
       "Fraunces",
       "Inter",
     ]);
+  });
+
+  test("a report names the version and the game that was open last", async () => {
+    await open("#/sequence/2026-12-03");
+    go("#/settings");
+    const link = one(".settings a") as HTMLAnchorElement;
+    const { origin, pathname, searchParams } = new URL(link.href);
+    expect(origin + pathname).toBe("https://github.com/mitthrawnuruodo/hachigo/issues/new");
+    expect([...searchParams.keys()]).toEqual(["body"]);
+    expect(searchParams.get("body")).toMatch(/^What happened\?\n[^]*\nHachigo \d+\.\d+\.\d+, puzzle 3, Sequence$/);
   });
 
   test("says so when there is nothing to export", async () => {

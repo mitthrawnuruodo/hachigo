@@ -99,7 +99,7 @@ function showView() {
     stats.update(lastMode, today());
     pageView.replaceChildren(stats.element);
   } else if (route.view === "settings") {
-    settings.update(today());
+    settings.update(today(), store.state().game.mode, store.state().date);
     pageView.replaceChildren(settings.element);
   }
 }

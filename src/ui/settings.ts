@@ -1,6 +1,7 @@
 import { version } from "../../package.json";
 import { listVersionOn } from "../data/versions";
-import { osloDate } from "../date";
+import { osloDate, puzzleNumber } from "../date";
+import { MODES, type Mode } from "../engine/modes";
 import { changeSettings, loadSettings } from "../storage/settings";
 import { exportResults, importResults, type ImportCounts } from "../storage/transfer";
 import { el } from "./dom";
@@ -44,6 +45,20 @@ function link(text: string, href: string) {
   return element;
 }
 
+const NEW_ISSUE = "https://github.com/mitthrawnuruodo/hachigo/issues/new";
+
+/** The address of a new issue on GitHub with a text to fill in. The player can change all of it before sending. */
+export function reportLink(mode: Mode, date: string): string {
+  const body = [
+    "What happened?\n\n",
+    "What did you expect?\n\n",
+    "Which phone or computer, and which browser?\n\n",
+    "This page is public, so please do not give away today's answers.\n",
+    `Hachigo ${version}, puzzle ${String(puzzleNumber(date))}, ${MODES[mode].name}`,
+  ].join("\n");
+  return `${NEW_ISSUE}?body=${encodeURIComponent(body)}`;
+}
+
 export function createSettings() {
   const switches = [
     createSwitch("highContrast", "High contrast", "Adds a shape to each colour, and stronger outlines."),
@@ -56,6 +71,9 @@ export function createSettings() {
     return element;
   };
   const versions = el("p", "");
+  const report = link("Report a problem", NEW_ISSUE);
+  report.target = "_blank";
+  report.rel = "noopener";
   const status = el("p", "status");
   status.setAttribute("role", "status");
   const file = el("input", "");
@@ -118,6 +136,7 @@ export function createSettings() {
     status,
     el("h3", "", "About"),
     versions,
+    el("p", "", report, " on GitHub. You need an account there, and reports are public."),
     el(
       "p",
       "",
@@ -142,7 +161,9 @@ export function createSettings() {
     ),
   );
 
-  function update(today: string) {
+  /** The mode and date are those of the game that was open last. */
+  function update(today: string, mode: Mode, date: string) {
+    report.href = reportLink(mode, date);
     versions.textContent = `Hachigo ${version}, with word list ${String(listVersionOn(today))}.`;
     for (const item of switches) item.update();
     status.textContent = "";

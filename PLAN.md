@@ -381,7 +381,7 @@ Clean win, score 68
 
 - **Archive:** a month calendar per mode, with a marker for not played, in progress, clean win, overtime win and loss. Selecting a day opens that puzzle.
 - **Statistics:** as defined above.
-- **Settings:** high contrast, reduced motion (system, on), export and import, app and word-list version, credits.
+- **Settings:** high contrast, reduced motion (system, on), export and import, app and word-list version, credits, and a "Report a problem" link that opens a prefilled issue on GitHub. The game itself sends nothing.
 - **Help:** the rules in a few lines, shown on the first visit and from the header.
 
 ### Accessibility
