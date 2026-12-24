@@ -3,7 +3,7 @@
 - `PLAN.md` is the specification. One phase at a time; stop after each check.
 - Vanilla TypeScript, strict mode, no UI framework, no new runtime dependencies without asking.
 - British English in all interface text and documentation.
-- ASCII only in source files and text. No em dashes, curly quotes, icons or emoji.
+- ASCII only in source files and text. No em dashes, curly quotes, icons or emoji. The one exception is the name in `LICENSE`.
 - `src/engine/` never imports from `ui/` or `storage/`, and never reads the clock.
 - Colours only through CSS custom properties.
 - Relative paths only.

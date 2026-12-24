@@ -69,3 +69,10 @@ Each puzzle is computed from its date in the browser, so there is no server or p
 The word lists are built from [ENABLE](https://github.com/dolph/dictionary), [YAWL](https://github.com/elasticdog/yawl) and [SCOWL](http://wordlist.aspell.net/). ENABLE and YAWL are in the public domain. SCOWL is copyright Kevin Atkinson and others, and its [notice](public/scowl-copyright.txt) ships with the game. See [SOURCES.md](tools/raw/SOURCES.md) for details.
 
 The fonts are [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Inter](https://fonts.google.com/specimen/Inter), loaded from Google Fonts.
+
+## Licence
+
+The code is available under the [MIT licence](LICENSE). It does not cover:
+
+- the source word lists, which keep their own terms (see Credits)
+- the Hachigo name and logo
