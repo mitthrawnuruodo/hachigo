@@ -1,0 +1,74 @@
+# Fine to guess, but never an answer.
+
+# Irregular plurals
+algae
+cacti
+fungi
+geese
+genii
+oases
+pence
+radii
+teeth
+uteri
+women
+
+# Unpleasant
+bitch
+chink
+enema
+fatty
+feces
+fetus
+horny
+lynch
+moron
+penis
+pussy
+queer
+semen
+sissy
+sperm
+spunk
+whore
+
+# Dull or awkward comparatives
+abler
+apter
+coyer
+direr
+gayer
+haler
+lamer
+laxer
+nuder
+rawer
+rifer
+sager
+shyer
+sorer
+viler
+weest
+wryer
+
+# Slurred spellings
+dunno
+gimme
+gonna
+kinda
+lemme
+sorta
+wanna
+
+# Obscure, or odd verb forms
+cuing
+dimer
+fiche
+halon
+infix
+octal
+ruing
+treed
+unman
+unsay
+upped

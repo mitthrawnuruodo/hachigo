@@ -1,0 +1,6 @@
+# Words that rule 4 removes by mistake.
+chaos
+jeans
+means
+pants
+shoes

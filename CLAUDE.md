@@ -15,4 +15,4 @@
 - `npm run build`: type check, then build to `dist/`
 - `npm test`: unit tests
 - `npm run lint`: ESLint
-- `npm run wordlists`: rebuild the word lists (added in phase 2)
+- `npm run wordlists`: rebuild the word lists; commit the output
