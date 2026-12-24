@@ -2,11 +2,13 @@ import "./styles/main.css";
 import { osloDate } from "./date";
 import { parseRoute } from "./route";
 import { gameKey, loadGame, saveGame, storageWorks } from "./storage/local";
+import { SETTINGS_KEY } from "./storage/settings";
 import { createStore, openGame, toRecord, type State } from "./store";
 import { createBoards } from "./ui/boards";
 import { el } from "./ui/dom";
 import { createHeader } from "./ui/header";
 import { createKeyboard, listenToKeys, type KeyActions } from "./ui/keyboard";
+import { createThemeButton } from "./ui/theme";
 
 const today = () => osloDate(new Date());
 const NOT_SAVED = "Your progress is not saved: this browser does not allow it.";
@@ -30,7 +32,8 @@ const actions: KeyActions = {
   },
 };
 
-const header = createHeader();
+const theme = createThemeButton();
+const header = createHeader(theme.element);
 const boards = createBoards((board) => {
   store.dispatch({ type: "select", board });
 });
@@ -75,10 +78,11 @@ function reload() {
 }
 
 addEventListener("hashchange", openRoute);
-// Another tab has played this game. The key is null when all of the storage was cleared.
+// Another tab has played this game or changed the theme. The key is null when all of the storage was cleared.
 addEventListener("storage", (event) => {
   const { game, date } = store.state();
   if (event.key === null || event.key === gameKey(game.mode, date)) reload();
+  if (event.key === null || event.key === SETTINGS_KEY) theme.load();
 });
 // The page came back from the browser's cache and may be behind the saved game.
 addEventListener("pageshow", (event) => {

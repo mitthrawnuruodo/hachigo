@@ -343,6 +343,7 @@ One screen per mode: a header, eight boards and an on-screen keyboard.
 ### Header
 
 - Mode switch, puzzle number, date, and the guess counter.
+- A button that switches the theme between Auto (follows the system), Light and Dark. The choice is saved.
 - The counter shows guesses used against par, for example "9 / 13". After par it shows "Overtime 2 / 3" in a distinct style.
 
 ### Boards
@@ -380,7 +381,7 @@ Clean win, score 68
 
 - **Archive:** a month calendar per mode, with a marker for not played, in progress, clean win, overtime win and loss. Selecting a day opens that puzzle.
 - **Statistics:** as defined above.
-- **Settings:** theme (system, light, dark), high contrast, reduced motion (system, on), export and import, app and word-list version, credits.
+- **Settings:** high contrast, reduced motion (system, on), export and import, app and word-list version, credits.
 - **Help:** the rules in a few lines, shown on the first visit and from the header.
 
 ### Accessibility

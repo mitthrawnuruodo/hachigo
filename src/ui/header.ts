@@ -10,13 +10,20 @@ const MODE_NAMES: [Mode, string][] = [
   ["sequence", "Sequence"],
 ];
 
-export function createHeader() {
+export function createHeader(themeButton: HTMLElement) {
   const links = MODE_NAMES.map(([mode, name]) => ({ mode, link: el("a", "", name) }));
   const nav = el("nav", "modes", ...links.map(({ link }) => link));
   nav.setAttribute("aria-label", "Mode");
   const puzzle = el("p", "puzzle");
   const counter = el("p", "counter");
-  const element = el("header", "header", el("h1", "wordmark", "Hachigo"), nav, puzzle, counter);
+  const element = el(
+    "header",
+    "header",
+    el("h1", "wordmark", "Hachigo"),
+    nav,
+    themeButton,
+    el("div", "puzzle-line", puzzle, counter),
+  );
 
   function update({ game, date }: State, today: string) {
     for (const { mode, link } of links) {

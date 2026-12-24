@@ -260,6 +260,44 @@ test("a game that is open at midnight stays on its own date", async () => {
   expect(localStorage.getItem(gameKey("standard", "2026-12-25"))).toBeNull();
 });
 
+describe("theme", () => {
+  const theme = () => document.documentElement.dataset.theme;
+
+  test("follows the system until the button is used, and is remembered", async () => {
+    await open("#/standard");
+    expect([text(".theme"), theme()]).toEqual(["Auto", undefined]);
+    mouse(one(".theme"));
+    expect([text(".theme"), theme()]).toEqual(["Light", "light"]);
+    mouse(one(".theme"));
+    expect([text(".theme"), theme()]).toEqual(["Dark", "dark"]);
+    await open("#/sequence");
+    expect([text(".theme"), theme()]).toEqual(["Dark", "dark"]);
+    mouse(one(".theme"));
+    expect([text(".theme"), theme()]).toEqual(["Auto", undefined]);
+  });
+
+  test("Enter still submits after a click on the button", async () => {
+    await open(`#/standard/${DATE}`);
+    [...MISS].forEach((letter) => press(letter));
+    mouse(one(".theme"));
+    press("Enter");
+    expect(text(".counter")).toBe("1 / 13");
+  });
+
+  test.each(["{", "null", "7", '{"theme":"pink"}'])("the unusable setting %s means Auto", async (saved) => {
+    localStorage.setItem("hachigo:settings", saved);
+    await open("#/standard");
+    expect([text(".theme"), theme()]).toEqual(["Auto", undefined]);
+  });
+
+  test("a change in another tab is taken over", async () => {
+    await open("#/standard");
+    localStorage.setItem("hachigo:settings", '{"theme":"dark"}');
+    dispatchEvent(new StorageEvent("storage", { key: "hachigo:settings" }));
+    expect([text(".theme"), theme()]).toEqual(["Dark", "dark"]);
+  });
+});
+
 test("without storage the game works and says that it is not saved", async () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new DOMException("denied", "SecurityError");
