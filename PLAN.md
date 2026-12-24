@@ -1,6 +1,6 @@
 # Hachigo - build plan for Claude Code
 
-Revised 23 December 2026. This file replaces all earlier versions.
+Revised 24 December 2026. This file replaces all earlier versions.
 
 ## How to work with this plan
 
@@ -81,7 +81,7 @@ The game ends as soon as all eight boards are solved or the hard limit is used. 
 
 - The puzzle day is the calendar date in Europe/Oslo for every player, rolling over at Oslo midnight. Get it with `Intl.DateTimeFormat` and `timeZone: "Europe/Oslo"`, never from the device's local date.
 - Handle dates as `YYYY-MM-DD` strings and do day arithmetic in UTC, so daylight saving cannot shift a puzzle.
-- `EPOCH` is `2026-12-01`: puzzle number 1 in both modes. It sits before the first release on purpose, so there is an archive to test with from the start. Never change it after release.
+- `EPOCH` is `2026-12-01`: puzzle number 1 in both modes. It sits before the first release on purpose, so there is an archive to test with from the start. Never change it after release. Release means the end of phase 7.
 - Any date from `EPOCH` to today can be played. Future dates cannot.
 - A game belongs to the date it was opened for. If midnight passes during play, it can still be finished, but it then counts as an archive game.
 
@@ -96,6 +96,7 @@ export interface ListVersion {
   version: number;
   from: string; // first puzzle date using this list, YYYY-MM-DD
   answers: readonly string[]; // sorted, frozen
+  groupOf: ReadonlyMap<string, string>; // spelling variant -> group key, frozen
 }
 
 const SALT = "hachigo";
@@ -159,7 +160,6 @@ export function dailyWords(
   date: string,
   mode: Mode,
   versions: readonly ListVersion[], // ascending by from
-  groupOf: ReadonlyMap<string, string>, // spelling variant -> group key
 ): string[] {
   const list = [...versions].reverse().find((v) => v.from <= date);
   if (!list) throw new RangeError(`No puzzle for ${date}`);
@@ -168,7 +168,7 @@ export function dailyWords(
   const cycle = Math.floor(index / days);
   const seed = hash32(`${SALT}:${list.version}:${mode}:${cycle}`);
   const words = shuffled(list.answers, mulberry32(seed));
-  separateVariants(words, days, groupOf);
+  separateVariants(words, days, list.groupOf);
   const start = (index % days) * 8;
   return words.slice(start, start + 8);
 }
@@ -185,8 +185,9 @@ Notes:
 The order of puzzles depends on the exact answer list, so any change to it reshuffles everything. Therefore:
 
 - Version 1 is frozen once Lasse has approved it in phase 2. Before that it can change freely.
-- After release, changing answers means adding a new file (`answers-v2.json`) with a `from` date in the future. Old versions stay in the bundle so that old dates never change.
-- The allowed list and the spelling-variant list are different. New allowed words can be added at any time. The variant list takes part in the generator, so it is frozen together with version 1.
+- After release, changing answers means adding new files (`answers-v2.json` and `variants-v2.json`) with a `from` date in the future. Old versions stay in the bundle so that old dates never change.
+- The allowed list is different: new allowed words can be added at any time.
+- The spelling variants take part in the generator, so each answer-list version has its own variants file, frozen together with it. A later version can then add variants without changing old puzzles.
 
 The answers ship in the bundle and can be found with developer tools. That is accepted for a personal game.
 
@@ -207,7 +208,7 @@ Every answer must also be in the allowed list. These sizes were measured on 23 D
 | SCOWL, sizes 10 to 70 | npm package `wordlist-english` 1.2.1 (dev dependency), which holds one JSON file per size and dialect | 6,510 | Permissive; the copyright and permission notice must be kept. Ship the package's `Copyright` file and credit SCOWL in the settings view |
 | YAWL | https://raw.githubusercontent.com/elasticdog/yawl/master/yawl-0.3.2.03/word.list | 12,036 | Released into the public domain by its author |
 
-Commit the raw ENABLE and YAWL files under `tools/raw/`, with a `SOURCES.md` that gives the URL, date and terms for each source. Do not use any list copied from another word game.
+Commit the raw ENABLE and YAWL files under `tools/raw/`, with a `tools/raw/SOURCES.md` that gives the URL, date and terms for each source. Do not use any list copied from another word game.
 
 ### Build script
 
@@ -224,15 +225,15 @@ Commit the raw ENABLE and YAWL files under `tools/raw/`, with a `SOURCES.md` tha
    - it ends in IED, and the word with Y instead of IED exists
 5. Remove everything in `answers-exclude.txt` and `blocklist.txt`.
 6. Add everything in `answers-extra.txt`, for words the rules remove by mistake. Start it with: chaos, jeans, means, pants, shoes.
-7. Write both lists sorted by plain character order, and `wordlist-report.md` with the counts, the words removed by each rule, and the full answer list in columns for review.
+7. Write both lists sorted by plain character order, and `tools/wordlist-report.md` with the counts, the words removed by each rule, and the full answer list in columns for review.
 
 The hand-kept files:
 
 - `blocklist.txt`: slurs, blocked both as answers and as guesses. The sources do contain some. Claude Code proposes the list; Lasse approves it.
-- `answers-exclude.txt`: words that are fine to guess but unpleasant or dull as an answer, for example fetus, feces and penis.
-- `variants.json`: groups of spellings of the same word. Both spellings may be answers, but never on the same day. Start with fibre/fiber, litre/liter, metre/meter, sabre/saber, flyer/flier, drily/dryly and slyer/slier, and add others found in the review.
+- `answers-exclude.txt`: words that are fine to guess but unpleasant or dull as an answer, for example fetus, feces and penis. Also irregular plurals, which rule 4 does not catch, for example geese, women and teeth. Claude Code proposes the list; Lasse reviews it with the answer list.
+- `variants-v1.json`: groups of spellings of the same word. Both spellings may be answers, but never on the same day. Start with fibre/fiber, litre/liter, metre/meter, sabre/saber, flyer/flier, drily/dryly and slyer/slier, and add others found in the review.
 
-Test words: TRAIN and CLOUD are in both lists. WHEYS and COTED are allowed but never answers. CREED, BLEED and FOCUS must survive rule 4.
+Test words: TRAIN and CLOUD are in both lists. WHEYS, COTED and GEESE are allowed but never answers. CREED, BLEED and FOCUS must survive rule 4.
 
 ## Architecture
 
@@ -252,7 +253,7 @@ Test words: TRAIN and CLOUD are in both lists. WHEYS and COTED are allowed but n
 - No host-specific code or serverless functions.
 - No database, login or environment variables in milestone 1. Vercel and Netlify only serve the static files.
 - The PHP source lives in `server/`, not in a root folder called `api/`. Vercel treats a root `api/` folder as serverless functions.
-- Until release, include `<meta name="robots" content="noindex">`.
+- Until release (the end of phase 7), include `<meta name="robots" content="noindex">`.
 
 ### Repo layout
 
@@ -263,15 +264,15 @@ hachigo/
   index.html
   src/
     engine/      evaluate.ts, game.ts, modes.ts, score.ts, daily.ts, stats.ts
-    data/        answers-v1.json, allowed.json, variants.json, versions.ts
-    ui/          boards.ts, keyboard.ts, endscreen.ts, stats.ts, archive.ts, settings.ts
+    data/        answers-v1.json, allowed.json, variants-v1.json, versions.ts
+    ui/          boards.ts, keyboard.ts, endscreen.ts, stats.ts, archive.ts, settings.ts, help.ts
     storage/     local.ts, transfer.ts
     styles/
     date.ts      Oslo date and countdown
     main.ts
   public/        favicon and mascot placeholders
   tests/
-  tools/         build-wordlists.ts, raw/, blocklist.txt, answers-exclude.txt, answers-extra.txt
+  tools/         build-wordlists.ts, raw/ (with SOURCES.md), blocklist.txt, answers-exclude.txt, answers-extra.txt, wordlist-report.md
   .github/workflows/ci.yml
 ```
 
@@ -309,12 +310,12 @@ Everything else (board state, score, clean or overtime, on-day or archive) is de
 
 - Key: `hachigo:game:<mode>:<date>`. Settings have their own key.
 - Wrap all reads and writes in try/catch. If storage is unavailable the game still works, with a short notice that progress is not saved.
-- Ignore a record that is malformed or does not replay, without deleting it.
+- Ignore a record that is malformed or does not replay, without deleting it. A record whose `listVersion` differs from the version its date gives counts as one that does not replay.
 - Reload the current game on the browser's `storage` event, so two open tabs do not overwrite each other.
 
 ### Export and import
 
-The settings view has "Export results", which downloads all records as one JSON file, and "Import results", which validates and merges such a file. This belongs in milestone 1, for two reasons:
+The settings view has "Export results", which downloads all records as one JSON file, and "Import results", which validates and merges such a file. Phase 6 builds a minimal settings view with only these two; phase 7 adds the other settings. This belongs in milestone 1, for two reasons:
 
 - Browser storage is tied to the address. Moving from Vercel or Netlify to hachigo.geek.no, and later to hachigo.no, starts with an empty history unless it is imported.
 - Safari may delete a site's stored data after seven days of browser use without a visit to that site.
@@ -356,7 +357,7 @@ One screen per mode: a header, eight boards and an on-screen keyboard.
 ### Keyboard
 
 - Physical and on-screen keys both work. Letters A to Z, Enter to submit, Backspace to delete. Ignore keys pressed with Ctrl, Cmd or Alt.
-- After an on-screen key or a board is clicked, a physical Enter must submit the guess, not click that element again.
+- After an on-screen key or a board is clicked, a physical Enter must submit the guess, not click that element again. If the player reached the element with Tab, Enter activates it as usual.
 - In Standard, each key carries eight small cells laid out like the boards on screen (4 x 2 or 2 x 4), showing the letter's best state per board. Solved boards are blank.
 - In Sequence, or with a board selected, the whole key takes that board's colour.
 - A word that is too short or not in the list shakes the input row and shows a short message. It does not cost a guess.
@@ -507,9 +508,9 @@ The server checks format, mode, date and guess count, but does not replay games.
    - Check: tests for the reference values, two full cycles without repeats, variants kept apart, a version change that leaves earlier dates untouched, both daylight-saving changes, and a device in another time zone. Also store the first week of real puzzles as a fixture, so that any accidental change fails a test.
 5. **Playable game.** Boards, keyboard, counter, both modes, colours, fonts, saving and resuming.
    - Check: play both modes to a win and to a loss in a browser at phone and desktop width. Reload in the middle of a game and get the same state. The contrast test passes.
-6. **End screen, archive, statistics, export and import.** **High effort.**
+6. **End screen, archive, statistics, export and import.** **High effort.** Includes a minimal settings view that holds only export and import.
    - Check: tests for streaks (missed day, loss, unfinished today, archive games, a game finished after midnight) and for all merge rules. Exporting, clearing storage and importing restores everything.
-7. **Finish.** Help, settings, high contrast, reduced motion, accessibility, and a web manifest with icons so the game can be added to a phone's home screen. No service worker.
+7. **Finish.** Help, the remaining settings, high contrast, reduced motion, accessibility, and a web manifest with icons so the game can be added to a phone's home screen. No service worker. Last, remove the `noindex` tag and its test: this is the release, and `EPOCH` is locked from here on.
    - Check: Lighthouse accessibility has no failed audits, a full game can be played by keyboard alone, and the deployed site works on a real phone (**Lasse**).
 
 ### Milestone 2: web hotel, login and sync
