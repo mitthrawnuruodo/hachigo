@@ -8,14 +8,20 @@ import { el } from "./dom";
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** The address of the game itself: no page name, query, route or final slash. */
+export function gameAddress(href: string): string {
+  return new URL(".", href).href.replace(/\/$/, "");
+}
+
 /** The result as plain text without spoilers. X marks an unsolved board. */
-export function shareText(game: Game, date: string): string {
+export function shareText(game: Game, date: string, address: string): string {
   const cells = game.boards.map((board) => String(board.solvedAt ?? "X").padStart(2));
   return [
     `Hachigo ${String(puzzleNumber(date))} - ${MODES[game.mode].name}`,
     `${capital(outcome(game) ?? "")}, score ${String(totalScore(game))}`,
     cells.slice(0, 4).join(" "),
     cells.slice(4).join(" "),
+    address,
   ].join("\n");
 }
 
@@ -71,7 +77,7 @@ export function createEndScreen() {
     if (state === null) return;
     const { game, date } = state;
     const other: Mode = game.mode === "standard" ? "sequence" : "standard";
-    text = shareText(game, date);
+    text = shareText(game, date, gameAddress(location.href));
     title.textContent = capital(outcome(game) ?? "");
     score.textContent = `Score ${String(totalScore(game))}`;
     boards.replaceChildren(...game.boards.map(boardResult));

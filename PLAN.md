@@ -367,13 +367,14 @@ One screen per mode: a header, eight boards and an on-screen keyboard.
 ### End screen
 
 - Outcome, total score, the guess number for each board, and the answers to any unsolved boards.
-- "Copy result" copies plain ASCII text without spoilers. X marks an unsolved board:
+- "Copy result" copies plain ASCII text without spoilers. X marks an unsolved board. The last line is the address the game is running at:
 
 ```
 Hachigo 24 - Standard
 Clean win, score 68
  5  6  7  8
  9 10 11 12
+https://hachigo.vercel.app
 ```
 
 - A countdown to the next puzzle at Oslo midnight, and a link to the other mode.

@@ -113,7 +113,9 @@ describe("end screen", () => {
     await vi.waitFor(() => {
       expect(text(".end-copied")).toBe("Copied");
     });
-    expect(writeText).toHaveBeenCalledWith("Hachigo 24 - Standard\nClean win, score 36\n 1  2  3  4\n 5  6  7  8");
+    expect(writeText).toHaveBeenCalledWith(
+      `Hachigo 24 - Standard\nClean win, score 36\n 1  2  3  4\n 5  6  7  8\n${location.origin}`,
+    );
     expect(one(".end-text").hidden).toBe(true);
   });
 
