@@ -2,7 +2,7 @@ import { ALLOWED, listVersionOn, VERSIONS } from "./data/versions";
 import { dailyWords } from "./engine/daily";
 import { newGame, playGuess, type Game, type Refusal } from "./engine/game";
 import { MODES, type Mode } from "./engine/modes";
-import { outcome, totalScore } from "./engine/score";
+import { outcome, scoreText } from "./engine/score";
 import type { GameRecord, SavedGame } from "./storage/local";
 
 export interface State {
@@ -103,7 +103,7 @@ function guessText(game: Game): string {
   const solved = game.boards.flatMap((board, i) => (board.solvedAt === number ? [String(i + 1)] : []));
   const boards = solved.length === 0 ? "no board" : `${solved.length === 1 ? "board" : "boards"} ${list.format(solved)}`;
   const result = outcome(game);
-  const end = result === null ? "" : ` The game is over: ${result}, score ${String(totalScore(game))}.`;
+  const end = result === null ? "" : ` The game is over: ${result}, ${scoreText(game)}.`;
   return `Guess ${String(number)} solved ${boards}.${end}`;
 }
 

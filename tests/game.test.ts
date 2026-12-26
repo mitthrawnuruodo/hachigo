@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import allowedList from "../src/data/allowed.json";
 import { boardFeedback, newGame, playGuess, replay, type Game } from "../src/engine/game";
 import type { Mode } from "../src/engine/modes";
-import { boardScore, outcome, totalScore } from "../src/engine/score";
+import { boardPoints, outcome, scoreText, totalScore } from "../src/engine/score";
 
 const allowed = new Set(allowedList);
 const ANSWERS = ["train", "cloud", "bread", "fight", "jumpy", "vixen", "whole", "sorry"];
@@ -68,16 +68,17 @@ describe("par, overtime and the hard limit", () => {
     expect(outcome(game)).toBe(expected);
   });
 
-  test.each<[Mode, number, number]>([
-    ["standard", 16, 10 + 11 + 12 + 13 + 14 + 15 + 16 + 17],
-    ["sequence", 18, 12 + 13 + 14 + 15 + 16 + 17 + 18 + 19],
-  ])("%s is lost on guess %i with one board left", (mode, limit, score) => {
+  test.each<[Mode, number]>([
+    ["standard", 16],
+    ["sequence", 18],
+  ])("%s is lost on guess %i with one board left", (mode, limit) => {
     const guesses = [...misses(limit - 7), ...ANSWERS.slice(0, 7)];
     expect(play(mode, guesses.slice(0, -1)).status).toBe("playing");
     const game = play(mode, guesses);
     expect(game.status).toBe("lost");
     expect(outcome(game)).toBe("loss");
-    expect(totalScore(game)).toBe(score);
+    expect(totalScore(game)).toBe(0);
+    expect(scoreText(game)).toBe("7 of 8 boards solved");
   });
 
   test.each<[Mode, number]>([
@@ -89,7 +90,8 @@ describe("par, overtime and the hard limit", () => {
     expect(outcome(game)).toBeNull();
     const lost = play(mode, misses(limit));
     expect(lost.status).toBe("lost");
-    expect(totalScore(lost)).toBe(8 * (limit + 1));
+    expect(totalScore(lost)).toBe(0);
+    expect(scoreText(lost)).toBe("0 of 8 boards solved");
   });
 
   test("a finished game takes no more guesses", () => {
@@ -100,17 +102,33 @@ describe("par, overtime and the hard limit", () => {
 });
 
 describe("scoring", () => {
-  test.each<Mode>(["standard", "sequence"])("the best possible %s score is 36", (mode) => {
+  test.each<Mode>(["standard", "sequence"])("a perfect %s game scores 100", (mode) => {
     const game = play(mode, ANSWERS);
     expect(game.status).toBe("won");
-    expect(totalScore(game)).toBe(36);
+    expect(totalScore(game)).toBe(100);
   });
 
   test("the example in the plan scores 68", () => {
     const game = play("standard", [...misses(4), ...ANSWERS]);
-    expect(game.boards.map((board) => boardScore(game, board))).toEqual([5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(game.boards.map((board) => boardPoints(game, board))).toEqual([12, 11, 10, 9, 8, 7, 6, 5]);
     expect(totalScore(game)).toBe(68);
+    expect(scoreText(game)).toBe("score 68");
     expect(outcome(game)).toBe("clean win");
+  });
+
+  test.each<[Mode, number, number]>([
+    ["standard", 1, 92], // 2 to 9
+    ["standard", 8, 36], // 9 to 16, the lowest win
+    ["sequence", 1, 93], // 108 of 116 points
+    ["sequence", 7, 52], // 60 of 116 points, the last clean win
+  ])("%s with %i misses first scores %i", (mode, n, score) => {
+    expect(totalScore(play(mode, [...misses(n), ...ANSWERS]))).toBe(score);
+  });
+
+  test("only a perfect game scores 100", () => {
+    const guesses = [...ANSWERS.slice(0, 7), MISS, ...ANSWERS.slice(7)];
+    expect(totalScore(play("standard", guesses))).toBe(99);
+    expect(totalScore(play("sequence", guesses))).toBe(99);
   });
 });
 
@@ -165,21 +183,21 @@ describe("Sequence", () => {
     const game = play("sequence", [...ANSWERS].reverse());
     expect(solvedAt(game)).toEqual(Array(8).fill(8));
     expect(outcome(game)).toBe("clean win");
-    expect(totalScore(game)).toBe(64);
+    expect(totalScore(game)).toBe(76); // 88 of 116 points
   });
 
   test("a chain on the last allowed guess can win", () => {
     const game = play("sequence", [...ANSWERS.slice(1), ...misses(10), "train"]);
     expect(solvedAt(game)).toEqual(Array(8).fill(18));
     expect(outcome(game)).toBe("overtime win");
-    expect(totalScore(game)).toBe(8 * 18);
+    expect(totalScore(game)).toBe(7); // 8 of 116 points, the lowest win
   });
 
   test("a chain that breaks on the last allowed guess is a loss", () => {
     const game = play("sequence", [...ANSWERS.slice(2), ...misses(11), "train"]);
     expect(solvedAt(game)).toEqual([18, ...Array<null>(7).fill(null)]);
     expect(outcome(game)).toBe("loss");
-    expect(totalScore(game)).toBe(18 + 7 * 19);
+    expect(totalScore(game)).toBe(0);
   });
 });
 

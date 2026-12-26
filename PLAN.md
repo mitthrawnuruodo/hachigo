@@ -47,7 +47,7 @@ Every guess must be in the allowed list. It is applied to every open board at on
 | Par | 13 guesses | 15 guesses |
 | Overtime | 3 extra guesses | 3 extra guesses |
 | Hard limit | 16 guesses | 18 guesses |
-| Score for an unsolved board | 17 | 19 |
+| Points for a perfect game | 100 | 116 |
 
 ### Outcomes
 
@@ -59,8 +59,12 @@ The game ends as soon as all eight boards are solved or the hard limit is used. 
 
 ### Scoring
 
-- Score = the sum, over the eight boards, of the guess number that solved each one. Lower is better. The best possible is 36 (1+2+...+8).
-- An unsolved board counts as the hard limit + 1.
+- The score is a whole number from 0 to 100. Higher is better.
+- In a won game, each board gives points: the hard limit + 1, minus the guess number that solved it. Solving a board on guess 5 gives 12 points in Standard and 14 in Sequence.
+- Score = 100 x the sum of the points / the points for a perfect game, rounded to the nearest whole number. A perfect game solves one board on each of the guesses 1 to 8.
+- A loss scores 0, however many boards were solved. Every win scores more than 0.
+- Overtime has no extra penalty. The later guesses already give fewer points, and the game is no longer a clean win.
+- Show the score as a plain number, without a percent sign or "out of 100".
 
 ### Feedback
 
@@ -73,7 +77,7 @@ The game ends as soon as all eight boards are solved or the hard limit is used. 
 
 - Only the current board shows feedback. Later boards are hidden.
 - When a board is solved, the next one opens and shows feedback for all earlier guesses.
-- If an earlier guess already equals the newly opened answer, that board is solved at once and scores the current guess number. The next board then opens by the same rule, so one guess can solve several boards in a chain. This also applies on the last allowed guess.
+- If an earlier guess already equals the newly opened answer, that board is solved at once, and the current guess number counts as the one that solved it. The next board then opens by the same rule, so one guess can solve several boards in a chain. This also applies on the last allowed guess.
 
 ## Daily puzzles
 
@@ -334,7 +338,8 @@ Used by import now and by sync later, for two records with the same mode and dat
 - Played, clean wins, overtime wins, losses and win rate. Archive games count here, with a filter for on-day games only.
 - Current and longest win streak: consecutive puzzle dates with an on-day win, clean or overtime. A loss or a missed day ends it. Today, if not finished, neither extends nor ends it.
 - Current and longest clean streak: the same, but only clean wins count.
-- Average and best score, and the distribution of guesses used in won games (8 up to the hard limit).
+- Average and best score over all finished games, where a loss counts as 0. The best is the highest. The average is taken from the rounded scores and shown with one decimal.
+- The distribution of guesses used in won games (8 up to the hard limit).
 
 ## Interface
 
@@ -366,7 +371,8 @@ One screen per mode: a header, eight boards and an on-screen keyboard.
 
 ### End screen
 
-- Outcome, total score, the guess number for each board, and the answers to any unsolved boards.
+- Outcome, score, the guess number for each board, and the answers to any unsolved boards.
+- After a loss, the number of solved boards takes the place of the score, for example "Loss, 7 of 8 boards solved". The same goes for the copied result.
 - "Copy result" copies plain ASCII text without spoilers. X marks an unsolved board. The last line is the address the game is running at:
 
 ```
@@ -384,7 +390,7 @@ https://hachigo.vercel.app
 - **Archive:** a month calendar per mode, with a marker for not played, in progress, clean win, overtime win and loss. Selecting a day opens that puzzle.
 - **Statistics:** as defined above.
 - **Settings:** high contrast, reduced motion (system, on), export and import, app and word-list version, credits, and a "Report a problem" link that opens a prefilled issue on GitHub. The game itself sends nothing.
-- **Help:** the rules in a few lines, shown on the first visit and from the header.
+- **Help:** the rules in a few lines, including that a higher score is better and that solving boards early gives more points, shown on the first visit and from the header.
 
 ### Accessibility
 

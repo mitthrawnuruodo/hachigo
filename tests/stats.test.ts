@@ -106,22 +106,22 @@ describe("clean streak", () => {
 
 describe("totals", () => {
   const games = [
-    result(1, "clean", "2026-12-20T09:00:00Z"), // archive, score 36
-    result(2, "loss", "2026-12-20T09:00:00Z"), // archive, score 8 * 17 = 136
-    result(18, "clean"), // score 36
-    result(19, "overtime"), // 7 to 14, score 84
+    result(1, "clean", "2026-12-20T09:00:00Z"), // archive, score 100
+    result(2, "loss", "2026-12-20T09:00:00Z"), // archive, score 0
+    result(18, "clean"), // score 100
+    result(19, "overtime"), // 7 to 14, score 136 - 84 = 52
     result(20, "playing"),
   ];
 
   test("count archive games but not unfinished ones", () => {
     const all = stats(games);
-    expect(all).toMatchObject({ played: 4, cleanWins: 2, overtimeWins: 1, losses: 1, winRate: 0.75, bestScore: 36 });
-    expect(all.averageScore).toBe((36 + 136 + 36 + 84) / 4);
+    expect(all).toMatchObject({ played: 4, cleanWins: 2, overtimeWins: 1, losses: 1, winRate: 0.75, bestScore: 100 });
+    expect(all.averageScore).toBe((100 + 0 + 100 + 52) / 4);
   });
 
   test("can be limited to on-day games, without changing the streaks", () => {
     const onDay = stats(games, true);
-    expect(onDay).toMatchObject({ played: 2, cleanWins: 1, overtimeWins: 1, losses: 0, winRate: 1, averageScore: 60 });
+    expect(onDay).toMatchObject({ played: 2, cleanWins: 1, overtimeWins: 1, losses: 0, winRate: 1, averageScore: 76 });
     expect(onDay.winStreak).toEqual(stats(games).winStreak);
   });
 

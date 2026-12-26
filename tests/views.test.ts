@@ -95,7 +95,7 @@ describe("end screen", () => {
     expect(one(".boards").classList.contains("finished")).toBe(true);
     expect(all(".end-guess").map((cell) => cell.textContent)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
     expect(all(".end-answer")).toEqual([]);
-    expect(text(".visually-hidden")).toBe("Guess 8 solved board 8. The game is over: clean win, score 36.");
+    expect(text(".visually-hidden")).toBe("Guess 8 solved board 8. The game is over: clean win, score 100.");
   });
 
   test("links to the other mode, on the same date", async () => {
@@ -114,7 +114,7 @@ describe("end screen", () => {
       expect(text(".end-copied")).toBe("Copied");
     });
     expect(writeText).toHaveBeenCalledWith(
-      `Hachigo 24 - Standard\nClean win, score 36\n 1  2  3  4\n 5  6  7  8\n${location.origin}`,
+      `Hachigo 24 - Standard\nClean win, score 100\n 1  2  3  4\n 5  6  7  8\n${location.origin}`,
     );
     expect(one(".end-text").hidden).toBe(true);
   });
@@ -126,7 +126,7 @@ describe("end screen", () => {
     await vi.waitFor(() => {
       expect(one(".end-text").hidden).toBe(false);
     });
-    expect(text(".end-text")).toContain("Clean win, score 36");
+    expect(text(".end-text")).toContain("Clean win, score 100");
   });
 
   test("counts down to midnight in Oslo, and then links to the new puzzle", async () => {
@@ -279,13 +279,13 @@ describe("statistics", () => {
       "Clean wins": "2",
       "Overtime wins": "1",
       Losses: "1",
-      "Average score": "73.0", // (136 + 36 + 84 + 36) / 4
-      "Best score": "36",
+      "Average score": "63.0", // (0 + 100 + 52 + 100) / 4
+      "Best score": "100",
     });
     expect(all(".bars li").map((row) => row.getAttribute("aria-label"))).toContain("14 guesses: 1");
     expect(all(".bars li")).toHaveLength(9);
     one(".check input").click();
-    expect(numbers()).toMatchObject({ Played: "3", "Win rate": "100%", "Win streak": "3", "Average score": "52.0" });
+    expect(numbers()).toMatchObject({ Played: "3", "Win rate": "100%", "Win streak": "3", "Average score": "84.0" });
     go("#/stats/sequence");
     expect(text(".stats")).toContain("No finished games yet.");
   });

@@ -1,7 +1,7 @@
 import { msToNextPuzzle, osloDate, puzzleNumber } from "../date";
 import type { Game } from "../engine/game";
 import { MODES, type Mode } from "../engine/modes";
-import { outcome, totalScore } from "../engine/score";
+import { outcome, scoreText } from "../engine/score";
 import { gameHash } from "../route";
 import type { State } from "../store";
 import { el } from "./dom";
@@ -18,7 +18,7 @@ export function shareText(game: Game, date: string, address: string): string {
   const cells = game.boards.map((board) => String(board.solvedAt ?? "X").padStart(2));
   return [
     `Hachigo ${String(puzzleNumber(date))} - ${MODES[game.mode].name}`,
-    `${capital(outcome(game) ?? "")}, score ${String(totalScore(game))}`,
+    `${capital(outcome(game) ?? "")}, ${scoreText(game)}`,
     cells.slice(0, 4).join(" "),
     cells.slice(4).join(" "),
     address,
@@ -79,7 +79,7 @@ export function createEndScreen() {
     const other: Mode = game.mode === "standard" ? "sequence" : "standard";
     text = shareText(game, date, gameAddress(location.href));
     title.textContent = capital(outcome(game) ?? "");
-    score.textContent = `Score ${String(totalScore(game))}`;
+    score.textContent = capital(scoreText(game));
     boards.replaceChildren(...game.boards.map(boardResult));
     otherMode.textContent = `Play ${MODES[other].name}`;
     otherMode.href = gameHash(other, date, today);

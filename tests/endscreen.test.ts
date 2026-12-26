@@ -23,8 +23,7 @@ test("the copied result is the example in the plan", () => {
 
 test("the copied result has an X for an unsolved board", () => {
   const text = share("sequence", (words) => [...misses(12), ...words.slice(0, 6)]);
-  // 13 to 18 for the solved boards, and 19 for each of the others.
-  expect(text).toBe(["Hachigo 24 - Sequence", "Loss, score 131", "13 14 15 16", "17 18  X  X", ADDRESS].join("\n"));
+  expect(text).toBe(["Hachigo 24 - Sequence", "Loss, 6 of 8 boards solved", "13 14 15 16", "17 18  X  X", ADDRESS].join("\n"));
   expect(text).toMatch(/^[\x20-\x7e\n]+$/);
 });
 
@@ -37,7 +36,7 @@ test.each([
 });
 
 test("an overtime win is named", () => {
-  expect(share("standard", (words) => [...misses(8), ...words]).split("\n")[1]).toBe("Overtime win, score 100");
+  expect(share("standard", (words) => [...misses(8), ...words]).split("\n")[1]).toBe("Overtime win, score 36");
 });
 
 test.each([

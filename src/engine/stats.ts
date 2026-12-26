@@ -24,6 +24,7 @@ export interface Stats {
   readonly losses: number;
   /** From 0 to 1, or null when nothing is played. */
   readonly winRate: number | null;
+  /** Over all finished games. A loss counts as 0. */
   readonly averageScore: number | null;
   readonly bestScore: number | null;
   /** Won games by the number of guesses used, from 8 to the hard limit. */
@@ -52,7 +53,7 @@ export function computeStats(mode: Mode, results: readonly Result[], today: stri
     losses: count("loss"),
     winRate: played === 0 ? null : (cleanWins + overtimeWins) / played,
     averageScore: played === 0 ? null : scores.reduce((sum, score) => sum + score, 0) / played,
-    bestScore: played === 0 ? null : Math.min(...scores),
+    bestScore: played === 0 ? null : Math.max(...scores),
     distribution: lengths.map((guesses) => ({
       guesses,
       games: games.filter((game) => game.status === "won" && game.guesses.length === guesses).length,

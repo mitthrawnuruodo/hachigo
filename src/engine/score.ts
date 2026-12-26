@@ -10,12 +10,27 @@ export function outcome(game: Game): Outcome | null {
   return game.guesses.length <= MODES[game.mode].par ? "clean win" : "overtime win";
 }
 
-/** The guess number that solved the board, or the hard limit + 1 for an unsolved one. */
-export function boardScore(game: Game, board: Board): number {
-  return board.solvedAt ?? MODES[game.mode].hardLimit + 1;
+/** The earlier a board is solved, the more points it gives. An unsolved one gives none. */
+export function boardPoints(game: Game, board: Board): number {
+  return board.solvedAt === null ? 0 : pointsAt(game, board.solvedAt);
 }
 
-/** The score of a finished game. Lower is better. */
+/** The score of a finished game, from 0 to 100. Higher is better, and a loss is always 0. */
 export function totalScore(game: Game): number {
-  return game.boards.reduce((sum, board) => sum + boardScore(game, board), 0);
+  if (game.status === "lost") return 0;
+  const points = game.boards.reduce((sum, board) => sum + boardPoints(game, board), 0);
+  // A perfect game solves one board on each guess from the first.
+  const perfect = game.boards.reduce((sum, _board, i) => sum + pointsAt(game, i + 1), 0);
+  return Math.round((100 * points) / perfect);
+}
+
+/** The score of a won game in words, or the number of solved boards after a loss. */
+export function scoreText(game: Game): string {
+  if (game.status !== "lost") return `score ${String(totalScore(game))}`;
+  const solved = game.boards.filter((board) => board.solvedAt !== null).length;
+  return `${String(solved)} of ${String(game.boards.length)} boards solved`;
+}
+
+function pointsAt(game: Game, guess: number): number {
+  return MODES[game.mode].hardLimit + 1 - guess;
 }
