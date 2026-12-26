@@ -16,7 +16,7 @@ Type a five-letter word and press Enter. The guess counts on every open board, a
 - **Yellow:** the letter is in the word, but in another place
 - **Grey:** the letter is not in the word, or not that many times
 
-There are two modes, each with a new puzzle every day at midnight in Oslo:
+There are two modes, each with a new puzzle every day at midnight in Oslo (Central European Time):
 
 | | Standard | Sequence |
 | --- | --- | --- |

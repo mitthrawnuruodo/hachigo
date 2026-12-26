@@ -28,7 +28,7 @@ export function createHelp() {
     "In Sequence, the boards open one at a time. A new board shows your earlier guesses.",
     `Par is ${String(MODES.standard.par)} guesses in Standard and ${String(MODES.sequence.par)} in Sequence. Solve all eight within par for a clean win. After that you have ${String(OVERTIME)} overtime guesses.`,
     "A higher score is better. The earlier you solve each board, the more points it gives. Overtime guesses cost extra points.",
-    "Both modes get a new puzzle at midnight in Oslo. Earlier puzzles are in the archive.",
+    "Both modes get a new puzzle at midnight in Oslo (Central European Time). Earlier puzzles are in the archive.",
   ];
   const element = el(
     "dialog",
