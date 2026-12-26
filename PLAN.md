@@ -442,14 +442,28 @@ For later. Do not build any of this during milestone 1.
 | Step | Address | What happens to the others |
 | --- | --- | --- |
 | A | A Vercel or Netlify address | - |
-| B | hachigo.geek.no | geek.no/hachigo redirects here; the test site is taken down or redirected |
-| C | hachigo.no | hachigo.geek.no and geek.no/hachigo redirect here |
+| B | hachigo.geek.no | geek.no/hachigo redirects here; the Vercel address becomes a "moved" page |
+| C | hachigo.no | geek.no/hachigo redirects here; hachigo.geek.no and the Vercel address are "moved" pages that point here |
 
+- Step B can be skipped. Going straight to hachigo.no is better if it is ready, because every move costs the players an export and an import.
 - Only one address serves the game at a time. Browsers treat each address as a separate site with its own saves and login.
+- An address that has served the game must not redirect, because the saved games there would be out of reach. It becomes a "moved" page instead; see below.
 - geek.no/hachigo must only ever redirect. It shares an origin with the WordPress blog, so anything running there could read the game's data.
 - Use temporary redirects (302) in step B and permanent ones (301) only in step C. Browsers cache permanent redirects.
 - Step C needs the web hotel to accept hachigo.no as an extra domain with its own certificate. If it can only be forwarded, stay at step B and let hachigo.no forward to it. Do not use masked or framed forwarding.
-- Before each move, export the results. After sync exists, logging in at the new address is enough.
+- After sync exists, players who have logged in only need to log in at the new address. The "moved" page is still needed for the others.
+
+### The "moved" page
+
+Replaces the game at an old address, on every route:
+
+- No game can be played there. It says that Hachigo has moved, and to where.
+- "Export results" downloads the same file as in the settings view, including unfinished games. It never changes or deletes what is saved.
+- A link opens the settings view at the new address, where "Import results" is, with a line on what to do there.
+- It says that a home screen icon opens the old address and can have saved games of its own: export from the icon, then add the new address to the home screen and import there.
+- It says that settings are not part of the export.
+- Open the new address and check that an import works there before the old one is closed.
+- Keep the page up for as long as the old address is available.
 
 ### Accounts
 
@@ -518,8 +532,8 @@ The server checks format, mode, date and guess count, but does not replay games.
 
 ### Milestone 2: web hotel, login and sync
 
-8. **Move to the web hotel.** Find out the PHP version, database options, shell access, upload method (SFTP or FTPS) and certificate for hachigo.geek.no. Then set up a deploy workflow with its credentials in GitHub secrets, long caching for hashed assets, `no-cache` for `index.html`, and the redirects for step B.
-   - Check: hachigo.geek.no serves the game over https, geek.no/hachigo redirects to it, and an exported history imports correctly.
+8. **Move to the web hotel.** Find out the PHP version, database options, shell access, upload method (SFTP or FTPS) and certificate for hachigo.geek.no. Then set up a deploy workflow with its credentials in GitHub secrets, long caching for hashed assets, `no-cache` for `index.html`, the redirect from geek.no/hachigo, and the "moved" page for the Vercel address.
+   - Check: hachigo.geek.no serves the game over https, geek.no/hachigo redirects to it, and a history exported from the "moved" page at the Vercel address imports correctly, also from a home screen icon on an iPhone.
 9. **Backend.** Tables, endpoints, sessions, rate limiting, the user script, and a dated database backup.
    - Check: endpoint tests against a local PHP server, 401 without a login, and no access over the web to the database, config or tools.
 10. **Sync.** **High effort.** Account view, sending, fetching and merging.
