@@ -1,5 +1,5 @@
 import type { Board, Game } from "./game";
-import { MODES } from "./modes";
+import { MODES, OVERTIME_PENALTIES } from "./modes";
 
 export type Outcome = "clean win" | "overtime win" | "loss";
 
@@ -15,13 +15,15 @@ export function boardPoints(game: Game, board: Board): number {
   return board.solvedAt === null ? 0 : pointsAt(game, board.solvedAt);
 }
 
-/** The score of a finished game, from 0 to 100. Higher is better, and a loss is always 0. */
+/** The score of a finished game. Higher is better: a loss is always 0, and a win is from 1 to 100. */
 export function totalScore(game: Game): number {
   if (game.status === "lost") return 0;
   const points = game.boards.reduce((sum, board) => sum + boardPoints(game, board), 0);
   // A perfect game solves one board on each guess from the first.
   const perfect = game.boards.reduce((sum, _board, i) => sum + pointsAt(game, i + 1), 0);
-  return Math.round((100 * points) / perfect);
+  const overtime = game.guesses.length - MODES[game.mode].par;
+  const penalty = OVERTIME_PENALTIES[overtime - 1] ?? 0;
+  return Math.max(1, Math.round((100 * points) / perfect) - penalty);
 }
 
 /** The score of a won game in words, or the number of solved boards after a loss. */

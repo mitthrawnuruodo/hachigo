@@ -11,7 +11,9 @@ export interface ModeRules {
 }
 
 export const BOARD_COUNT = 8;
-export const OVERTIME = 3;
+/** What a win loses from its score, by the number of overtime guesses used. */
+export const OVERTIME_PENALTIES: readonly number[] = [4, 9, 15];
+export const OVERTIME = OVERTIME_PENALTIES.length;
 
 export const MODES: Readonly<Record<Mode, ModeRules>> = {
   standard: { name: "Standard", par: 13, hardLimit: 13 + OVERTIME, opening: "all" },

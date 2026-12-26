@@ -61,9 +61,9 @@ The game ends as soon as all eight boards are solved or the hard limit is used. 
 
 - The score is a whole number from 0 to 100. Higher is better.
 - In a won game, each board gives points: the hard limit + 1, minus the guess number that solved it. Solving a board on guess 5 gives 12 points in Standard and 14 in Sequence.
-- Score = 100 x the sum of the points / the points for a perfect game, rounded to the nearest whole number. A perfect game solves one board on each of the guesses 1 to 8.
-- A loss scores 0, however many boards were solved. Every win scores more than 0.
-- Overtime has no extra penalty. The later guesses already give fewer points, and the game is no longer a clean win.
+- Score = 100 x the sum of the points / the points for a perfect game, rounded to the nearest whole number, minus the overtime penalty. A perfect game solves one board on each of the guesses 1 to 8.
+- The overtime penalty is 4, 9 or 15 points for a win that uses one, two or three overtime guesses, in both modes. It is taken once per game, not once per board.
+- A loss scores 0, however many boards were solved. A win never scores less than 1.
 - Show the score as a plain number, without a percent sign or "out of 100".
 
 ### Feedback
@@ -390,7 +390,7 @@ https://hachigo.vercel.app
 - **Archive:** a month calendar per mode, with a marker for not played, in progress, clean win, overtime win and loss. Selecting a day opens that puzzle.
 - **Statistics:** as defined above.
 - **Settings:** high contrast, reduced motion (system, on), export and import, app and word-list version, credits, and a "Report a problem" link that opens a prefilled issue on GitHub. The game itself sends nothing.
-- **Help:** the rules in a few lines, including that a higher score is better and that solving boards early gives more points, shown on the first visit and from the header.
+- **Help:** the rules in a few lines, including that a higher score is better and that solving boards early gives more points and that overtime costs points, shown on the first visit and from the header.
 
 ### Accessibility
 

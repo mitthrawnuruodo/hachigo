@@ -118,11 +118,26 @@ describe("scoring", () => {
 
   test.each<[Mode, number, number]>([
     ["standard", 1, 92], // 2 to 9
-    ["standard", 8, 36], // 9 to 16, the lowest win
+    ["standard", 5, 60], // 6 to 13, the last clean win
+    ["standard", 6, 48], // 52 - 4
+    ["standard", 7, 35], // 44 - 9
+    ["standard", 8, 21], // 36 - 15, the lowest win
     ["sequence", 1, 93], // 108 of 116 points
     ["sequence", 7, 52], // 60 of 116 points, the last clean win
+    ["sequence", 8, 41], // 52 of 116 points, 45 - 4
+    ["sequence", 9, 29], // 44 of 116 points, 38 - 9
+    ["sequence", 10, 16], // 36 of 116 points, 31 - 15
   ])("%s with %i misses first scores %i", (mode, n, score) => {
     expect(totalScore(play(mode, [...misses(n), ...ANSWERS]))).toBe(score);
+  });
+
+  test("the overtime penalty is taken once, also with several boards solved in overtime", () => {
+    const one = [...misses(3), ...ANSWERS.slice(0, 2), MISS, ...ANSWERS.slice(2, 7), MISS, MISS, ...ANSWERS.slice(7)];
+    expect(solvedAt(play("standard", one))).toEqual([4, 5, 7, 8, 9, 10, 11, 14]);
+    expect(totalScore(play("standard", one))).toBe(136 - 68 - 4);
+    const two = [...misses(3), ...ANSWERS.slice(0, 6), ...misses(4), ...ANSWERS.slice(6)];
+    expect(solvedAt(play("standard", two))).toEqual([4, 5, 6, 7, 8, 9, 14, 15]);
+    expect(totalScore(play("standard", two))).toBe(136 - 68 - 9);
   });
 
   test("only a perfect game scores 100", () => {
@@ -190,7 +205,7 @@ describe("Sequence", () => {
     const game = play("sequence", [...ANSWERS.slice(1), ...misses(10), "train"]);
     expect(solvedAt(game)).toEqual(Array(8).fill(18));
     expect(outcome(game)).toBe("overtime win");
-    expect(totalScore(game)).toBe(7); // 8 of 116 points, the lowest win
+    expect(totalScore(game)).toBe(1); // 7 - 15, but a win is never less than 1
   });
 
   test("a chain that breaks on the last allowed guess is a loss", () => {

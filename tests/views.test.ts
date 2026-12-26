@@ -279,13 +279,13 @@ describe("statistics", () => {
       "Clean wins": "2",
       "Overtime wins": "1",
       Losses: "1",
-      "Average score": "63.0", // (0 + 100 + 52 + 100) / 4
+      "Average score": "62.0", // (0 + 100 + 48 + 100) / 4
       "Best score": "100",
     });
     expect(all(".bars li").map((row) => row.getAttribute("aria-label"))).toContain("14 guesses: 1");
     expect(all(".bars li")).toHaveLength(9);
     one(".check input").click();
-    expect(numbers()).toMatchObject({ Played: "3", "Win rate": "100%", "Win streak": "3", "Average score": "84.0" });
+    expect(numbers()).toMatchObject({ Played: "3", "Win rate": "100%", "Win streak": "3", "Average score": "82.7" });
     go("#/stats/sequence");
     expect(text(".stats")).toContain("No finished games yet.");
   });

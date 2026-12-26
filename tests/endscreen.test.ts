@@ -36,7 +36,7 @@ test.each([
 });
 
 test("an overtime win is named", () => {
-  expect(share("standard", (words) => [...misses(8), ...words]).split("\n")[1]).toBe("Overtime win, score 36");
+  expect(share("standard", (words) => [...misses(8), ...words]).split("\n")[1]).toBe("Overtime win, score 21");
 });
 
 test.each([

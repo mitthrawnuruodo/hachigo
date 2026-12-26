@@ -24,7 +24,7 @@ There are two modes, each with a new puzzle every day at midnight in Oslo:
 | Par | 13 guesses | 15 guesses |
 | Overtime | 3 more guesses | 3 more guesses |
 
-Solve all eight within par for a clean win, or in overtime for an overtime win. The score goes from 0 to 100, and higher is better: the earlier you solve each board, the more points it gives. A loss scores 0.
+Solve all eight within par for a clean win, or in overtime for an overtime win. The score goes from 0 to 100, and higher is better: the earlier you solve each board, the more points it gives. Overtime guesses cost extra points, and a loss scores 0.
 
 In Standard, click a board to see only that board on the keyboard.
 
